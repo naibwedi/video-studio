@@ -8,8 +8,8 @@
   "lines": [
    {
     "text": "ብዘይ ነዳዲ ፍቕርኻ ኣቃጺሉኒ",
-    "start": 1.36,
-    "end": 7.56
+    "start": 1.38,
+    "end": 7.58
    },
    {
     "text": "ብዘይ ግዴታ ዉዕለታ ማሪኹኒ",
@@ -53,12 +53,14 @@
    "active": "#E9BE5C",
    "outline": 3.0,
    "outline_color": "#000000",
-   "scale": 1.8,
+   "scale": 1.6,
    "position": "bottom",
    "karaoke": true,
    "glow": true,
    "reveal": true,
-   "font": "agbalumo"
+   "font": "agbalumo",
+   "split": true,
+   "motion": "rise"
   }
  },
  "overlays": {
@@ -86,36 +88,44 @@
    "at": 0.0,
    "clip": "9000043",
    "start": 0.0,
-   "pan": 0.5
+   "pan": 0.5,
+   "look": "dramatic",
+   "move": "in"
   },
   {
    "at": 3.8,
-   "clip": "13220869",
-   "start": 1.0,
+   "clip": "17795659",
+   "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "ember",
+   "move": "in"
   },
   {
    "at": 6.86,
    "clip": "9000042",
    "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
   },
   {
    "at": 9.42,
    "clip": "9000040",
    "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
   },
   {
    "at": 13.0,
-   "clip": "8776903",
-   "start": 1.0,
+   "clip": "10628867",
+   "start": 0.0,
    "pan": 0.5,
    "transition": "dissolve",
-   "look": "warm",
+   "look": "golden",
    "move": "in"
   },
   {
@@ -123,44 +133,54 @@
    "clip": "9000036",
    "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "dawn",
+   "move": "in"
   },
   {
    "at": 20.92,
-   "clip": "9000041",
+   "clip": "8777005",
    "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "heaven",
+   "move": "in"
   },
   {
    "at": 24.91,
-   "clip": "12797959",
-   "start": 1.0,
+   "clip": "4836223",
+   "start": 0.0,
    "pan": 0.5,
-   "transition": "fadeblack"
+   "transition": "fadeblack",
+   "look": "cinema",
+   "move": "in"
   },
   {
    "at": 28.1,
-   "clip": "7519241",
-   "start": 1.0,
+   "clip": "9645541",
+   "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "golden",
+   "move": "in"
   },
   {
    "at": 31.82,
-   "clip": "16587649",
-   "start": 1.0,
+   "clip": "10620234",
+   "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "ember",
+   "move": "up"
   },
   {
    "at": 34.89,
-   "clip": "5446620",
-   "start": 1.0,
+   "clip": "5875582",
+   "start": 0.0,
    "pan": 0.5,
    "transition": "dissolve",
    "look": "warm",
-   "move": "up"
+   "move": "in"
   },
   {
    "at": 38.21,
@@ -191,26 +211,30 @@
   },
   {
    "at": 47.43,
-   "clip": "11408512",
-   "start": 1.0,
+   "clip": "7219035",
+   "start": 0.0,
    "pan": 0.5,
    "transition": "dissolve",
-   "look": "dawn",
-   "move": "out"
+   "look": "golden",
+   "move": "in"
   },
   {
    "at": 50.24,
    "clip": "9000046",
    "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "dawn",
+   "move": "in"
   },
   {
    "at": 53.93,
-   "clip": "9000037",
+   "clip": "11755693",
    "start": 0.0,
    "pan": 0.5,
-   "transition": "dissolve"
+   "transition": "dissolve",
+   "look": "heaven",
+   "move": "in"
   }
  ],
  "fx": {

@@ -80,7 +80,8 @@ def segment(p, shot, L, W, H, vertical):
     if vertical:
         d = 0.0 if motion == "static" else 0.06
         x = f"(iw-ow)*({pan - d / 2:.3f}+{d}*t/{L:.3f})"
-        mv = f"scale=-2:{H}:flags=lanczos,setsar=1,crop={W}:{H}:x='{x}':y=0"
+        # cover the frame whatever the clip's shape (a portrait clip narrower than W after scaling to H would break the crop)
+        mv = f"scale={W}:{H}:force_original_aspect_ratio=increase:flags=lanczos,setsar=1,crop={W}:{H}:x='{x}':y='(ih-oh)/2'"
     elif shot.get("move") and not still and fxm.move_filter(shot["move"], W, H, L):
         mv = fxm.move_filter(shot["move"], W, H, L)
     elif still and motion != "static":

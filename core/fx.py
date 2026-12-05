@@ -13,9 +13,16 @@ LOOKS = {
     "film": ("Faded film", "eq=saturation=0.78:contrast=0.92:brightness=0.02,curves=all='0/0.06 0.5/0.5 1/0.94',colorbalance=rs=0.03:bs=-0.03,noise=alls=6:allf=t+u"),
     "mono": ("Black and white", "hue=s=0,eq=contrast=1.15:brightness=-0.02,colorbalance=rm=0.03:bm=-0.03"),
     "dramatic": ("Deep contrast", "eq=contrast=1.22:saturation=1.05:brightness=-0.03,vignette=PI/4"),
+    "cinema": ("Cinema teal and orange", "colorbalance=rs=-0.08:gs=-0.02:bs=0.08:rh=0.10:bh=-0.08,eq=contrast=1.12:saturation=1.12,vignette=PI/5"),
+    "golden": ("Golden hour", "colorbalance=rs=0.09:gs=0.03:bs=-0.10:rm=0.08:bm=-0.08:rh=0.10:bh=-0.10,eq=saturation=1.2:contrast=1.06:brightness=0.02"),
+    "heaven": ("Heavenly light", "eq=brightness=0.06:contrast=0.94:saturation=0.95,colorbalance=rh=0.05:gh=0.04:bh=0.01,curves=all='0/0.05 1/1'"),
+    "ember": ("Ember red", "colorbalance=rs=0.10:rm=0.08:bs=-0.10:bm=-0.06,eq=saturation=1.1:contrast=1.15:brightness=-0.04,vignette=PI/4"),
+    "sepia": ("Old sepia", "colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131,eq=contrast=1.05"),
+    "vivid": ("Vivid colour", "eq=saturation=1.4:contrast=1.08"),
+    "dreamy": ("Dreamy soft", "eq=brightness=0.04:saturation=0.92:contrast=0.9,gblur=sigma=1.4,curves=all='0/0.08 1/0.97'"),
     "dawn": ("Soft dawn", "colorbalance=rs=0.05:gs=-0.01:bs=-0.03:rh=0.08:gh=0.03:bh=-0.05,eq=saturation=1.1:brightness=0.025:contrast=0.98"),
 }
-MOVES = {"in": "Slow push in", "out": "Slow pull out", "left": "Drift left", "right": "Drift right", "up": "Rise", "still": "Hold still"}
+MOVES = {"in": "Slow push in", "out": "Slow pull out", "left": "Drift left", "right": "Drift right", "up": "Rise", "still": "Hold still", "diag": "Drift diagonal", "breathe": "Breathing zoom", "sway": "Gentle sway"}
 DEFAULT_FX = {"glow": 0.0, "dust": False, "pulse": 0.0, "flash": []}
 
 
@@ -55,6 +62,15 @@ def move_filter(move, W, H, L):
     """Camera move over a 16:9 shot of L seconds. None -> the older slow drift."""
     if move == "still":
         return f"scale={W}:{H}:flags=lanczos:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1"
+    if move == "breathe":
+        k = "(1.06+0.05*sin(2*PI*t/%.3f))" % L
+        return (f"scale={W}:{H}:flags=lanczos:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,"
+                f"scale=w='trunc({W}*{k}/2)*2':h='trunc({H}*{k}/2)*2':eval=frame:flags=bicubic,crop={W}:{H}")
+    if move in ("diag", "sway"):
+        sx, sy = int(W * 1.12) // 2 * 2, int(H * 1.12) // 2 * 2
+        x = f"(iw-ow)*(t/{L:.3f})" if move == "diag" else f"(iw-ow)/2*(1+sin(2*PI*t/{L:.3f}))"
+        y = f"(ih-oh)*(t/{L:.3f})" if move == "diag" else "(ih-oh)/2"
+        return f"scale={sx}:{sy}:flags=lanczos:force_original_aspect_ratio=increase,setsar=1,crop={W}:{H}:x='{x}':y='{y}'"
     if move in ("in", "out"):
         k = "(1+0.13*t/%.3f)" % L if move == "in" else "(1.13-0.13*t/%.3f)" % L
         return (f"scale={W}:{H}:flags=lanczos:force_original_aspect_ratio=increase,crop={W}:{H},setsar=1,"

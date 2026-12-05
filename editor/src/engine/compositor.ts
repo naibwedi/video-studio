@@ -1,7 +1,7 @@
 // Live preview: plays the real clips in a pool of <video> elements and composites everything on a canvas, driven by the song's <audio> clock.
 // It mirrors the ffmpeg render (drift move, grade, cross-fades, subtitles, cards, pop-ups) so what you scrub is close to what you build.
 import { clipUrl, thumbUrl } from "../api";
-import { Doc, FONTS, Line, Popup, Shot, clamp, shotEnd, shotIndexAt, sweepWords } from "../model";
+import { Doc, FONTS, Line, Popup, Shot, clamp, shotEnd, shotIndexAt, splitIndex, sweepWords } from "../model";
 
 const X = 0.6;                                   // cross-fade seconds, same as the renderer
 const FONT = '"Ebrima", "Noto Sans Ethiopic", "Nyala", sans-serif';
@@ -284,34 +284,48 @@ export class Compositor {
     const px = (v ? 64 : 54) * k * st.scale, stroke = st.outline * 1.7 * k;
     const lf = lyricFont(st.font, () => this.onFontReady?.()), LF = `${lf.weight} ${px}px ${lf.stack}`;
     const y = st.position === "bottom" ? H - (v ? 400 : 70) * k : st.position === "middle" ? H / 2 + px * 0.35 : H * 0.08 + px;
-    const draw = (s: string, x: number, fill: string, withStroke: boolean) => {
+    const u = clamp((t - l.start - 0.05) / 0.6, 0, 1), e = 1 - Math.pow(1 - u, 3), life = clamp((t - l.start) / Math.max(0.1, l.end - l.start), 0, 1);
+    const mo = st.motion ?? "none";
+    ctx.save();
+    ctx.translate(W / 2, y);                                   // motion is applied around the middle of the text
+    if (mo === "rise") ctx.translate(0, (1 - e) * H * 0.03);
+    if (mo === "slide") ctx.translate((1 - e) * W * 0.12, 0);
+    if (mo === "zoom") { const z = 0.65 + 0.35 * e; ctx.scale(z, z); }
+    if (mo === "drift") { const z = 1 + 0.08 * life; ctx.scale(z, z); }
+    if (mo === "blur") ctx.filter = `blur(${(1 - e) * 10 * k}px)`;
+    ctx.translate(-W / 2, -y);
+    const words = l.text.split(/\s+/).filter(Boolean);
+    const cut = st.split ? splitIndex(words) : 0;
+    const rows = cut ? [words.slice(0, cut), words.slice(cut)] : [words];
+    const spans = st.karaoke ? sweepWords(l.text, l.start, l.end) : [];
+    const gap = px * 1.12;
+    let wi = 0;
+    rows.forEach((row, r) => {
+      const ry = y + (r - (rows.length - 1) / 2) * gap - (rows.length - 1) * 0 ;
+      const full = row.join(" ");
       ctx.font = LF; ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
-      if (withStroke && stroke > 0) { ctx.lineJoin = "round"; ctx.lineWidth = stroke; ctx.strokeStyle = st.outline_color; ctx.strokeText(s, x, y); }
-      ctx.fillStyle = fill; ctx.fillText(s, x, y);
-    };
-    if (!st.karaoke) {
-      ctx.font = LF;
-      draw(l.text, W / 2 - ctx.measureText(l.text).width / 2, st.color, true);
-      return;
-    }
-    const spans = sweepWords(l.text, l.start, l.end);
-    const full = spans.map(x => x.word).join(" ");
-    ctx.font = LF;
-    const x0 = W / 2 - ctx.measureText(full).width / 2;
-    draw(full, x0, st.color, true);
-    let sungTo = x0;                                           // x where the sung colour reaches
-    let before = "";
-    for (const sp of spans) {
-      ctx.font = LF;
-      const xs = x0 + ctx.measureText(before).width, wd = ctx.measureText(sp.word).width;
-      const f = clamp((t - sp.a) / Math.max(1e-6, sp.b - sp.a), 0, 1);
-      if (f > 0) sungTo = xs + wd * f;
-      before += sp.word + " ";
-    }
-    if (sungTo > x0) { ctx.save(); ctx.beginPath(); ctx.rect(x0 - 4, 0, sungTo - x0 + 4, H); ctx.clip(); draw(full, x0, st.active, false); ctx.restore(); }
+      const x0 = W / 2 - ctx.measureText(full).width / 2;
+      const draw = (fill: string, withStroke: boolean) => {
+        if (withStroke && stroke > 0) { ctx.lineJoin = "round"; ctx.lineWidth = stroke; ctx.strokeStyle = st.outline_color; ctx.strokeText(full, x0, ry); }
+        ctx.fillStyle = fill; ctx.fillText(full, x0, ry);
+      };
+      draw(st.color, true);
+      if (st.karaoke) {
+        let sungTo = x0, before = "";
+        row.forEach((word, n) => {
+          const sp = spans[wi + n];
+          const xs = x0 + ctx.measureText(before).width, wd = ctx.measureText(word).width;
+          if (sp) { const f = clamp((t - sp.a) / Math.max(1e-6, sp.b - sp.a), 0, 1); if (f > 0) sungTo = xs + wd * f; }
+          before += word + " ";
+        });
+        if (sungTo > x0) { ctx.save(); ctx.beginPath(); ctx.rect(x0 - 4, 0, sungTo - x0 + 4, H); ctx.clip(); draw(st.active, false); ctx.restore(); }
+      }
+      wi += row.length;
+    });
+    ctx.restore();
   }
 
-  private drawPopup(doc: Doc, p: Popup, t: number, k: number, v: boolean) {
+    private drawPopup(doc: Doc, p: Popup, t: number, k: number, v: boolean) {
     const { ctx, canvas: { height: H } } = this;
     const sc = (v ? 1.15 : 1) * k, cw = 820 * sc, ch = 290 * sc, x1 = (v ? 40 : 60) * k;
     const y = v ? 950 * k : H - 250 * k - ch;

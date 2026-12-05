@@ -34,12 +34,34 @@ def write_ass(p, size_name, W, H, path):
            f"{-1 if fonts.bold(st['font']) else 0},0,0,0,100,100,0,0,1,{st['outline']:g},1,{align},60,60,{mv},1\n",
            "[Events]\nFormat: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text"]
     pop = "\\fscx90\\fscy90\\t(0,450,\\fscx100\\fscy100)" if st["reveal"] else ""
+    cx, cy = W // 2, {"bottom": H - mv, "middle": H // 2, "top": int(H * 0.08)}[st["position"]]
+
+    def motion(l, halo=False):
+        m, ms = st["motion"], int((l["end"] - l["start"] - 2 * pad) * 1000)
+        if m == "rise":
+            return f"\\move({cx},{cy + int(H * 0.03)},{cx},{cy},0,550)"
+        if m == "slide":
+            return f"\\move({cx + int(W * 0.12)},{cy},{cx},{cy},0,550)"
+        if m == "zoom":
+            return "\\fscx65\\fscy65\\t(0,650,\\fscx100\\fscy100)"
+        if m == "drift":
+            return f"\\t(0,{max(ms, 500)},\\fscx108\\fscy108)"
+        if m == "blur" and not halo:
+            return "\\blur22\\t(0,700,\\blur0)"
+        return ""
+
+    def body(l):
+        t = textstyle.karaoke_text(l["text"], l["start"], l["end"], pad) if kara else l["text"]
+        return textstyle.break_text(t, l["text"]) if st["split"] else t
+
+    def plain(l):
+        return textstyle.break_text(l["text"], l["text"]) if st["split"] else l["text"]
+
     if st["glow"]:        # a soft coloured halo under the text (the same words, blurred and tinted, on the layer below)
         halo = textstyle.ass_colour(st["active"] if kara else st["color"])
-        ass += [f"Dialogue: 0,{ts(l['start'] + pad, False)},{ts(l['end'] - pad, False)},Lyric,,0,0,0,,{{\\fad(250,250){pop}\\1a&HFF&\\bord{max(8, st['outline'] * 2.4):g}\\blur9\\3c{halo}\\3a&H55&}}" + l["text"]
+        ass += [f"Dialogue: 0,{ts(l['start'] + pad, False)},{ts(l['end'] - pad, False)},Lyric,,0,0,0,,{{\\fad(250,250){pop}{motion(l, True)}\\1a&HFF&\\bord{max(8, st['outline'] * 2.4):g}\\blur9\\3c{halo}\\3a&H55&}}" + plain(l)
                 for l in sub["lines"]]
-    ass += [f"Dialogue: 1,{ts(l['start'] + pad, False)},{ts(l['end'] - pad, False)},Lyric,,0,0,0,,{{\\fad(250,250){pop}}}"
-            + (textstyle.karaoke_text(l["text"], l["start"], l["end"], pad) if kara else l["text"]) for l in sub["lines"]]
+    ass += [f"Dialogue: 1,{ts(l['start'] + pad, False)},{ts(l['end'] - pad, False)},Lyric,,0,0,0,,{{\\fad(250,250){pop}{motion(l)}}}" + body(l) for l in sub["lines"]]
     open(path, "w", encoding="utf-8").write("\n".join(ass))
 
 

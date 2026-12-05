@@ -6,7 +6,7 @@ import re
 from . import fonts
 
 DEFAULT = {"preset": "classic", "color": "#F5F5F5", "active": "#E9BE5C", "outline": 3, "outline_color": "#000000",
-           "scale": 1.0, "position": "bottom", "karaoke": False, "glow": False, "reveal": False, "font": "ebrima"}
+           "scale": 1.0, "position": "bottom", "karaoke": False, "glow": False, "reveal": False, "font": "ebrima", "split": False, "motion": "none"}
 
 PRESETS = {
     "classic": {"color": "#F5F5F5", "active": "#F5F5F5", "outline": 3, "scale": 1.0, "karaoke": False, "position": "bottom"},
@@ -16,6 +16,7 @@ PRESETS = {
     "bold": {"color": "#FFFFFF", "active": "#FF6B6B", "outline": 5, "scale": 1.25, "karaoke": True, "position": "middle"},
 }
 POSITIONS = ("bottom", "middle", "top")
+MOTIONS = ("none", "rise", "slide", "zoom", "drift", "blur")
 LEAD = 0.1          # seconds after a line appears before the sweep starts
 SWEEP = 0.9         # the sweep covers this part of the remaining time, so the last word is filled just before the line fades
 
@@ -36,6 +37,8 @@ def clean(style):
     s["karaoke"] = bool(s["karaoke"])
     s["glow"], s["reveal"] = bool(s["glow"]), bool(s["reveal"])
     s["font"] = fonts.clean(s["font"])
+    s["split"] = bool(s["split"])
+    s["motion"] = s["motion"] if s["motion"] in MOTIONS else "none"
     s["preset"] = str(s["preset"])[:20]
     return s
 
@@ -79,3 +82,29 @@ def karaoke_text(text, start, end, pad=0.05):
         used += cs
         parts.append(f"{{\\kf{max(1, cs)}}}{word}" + (" " if n < len(spans) - 1 else ""))
     return "".join(parts)
+
+
+def split_index(text):
+    """Where to break a line in two so both halves are about the same length (index of the first word of the 2nd half), or 0 if too short."""
+    words = text.split()
+    if len(words) < 3:
+        return 0
+    lens = [len(w) for w in words]
+    total = sum(lens) + len(words) - 1
+    best, run = 0, 0
+    gap = total
+    for i in range(1, len(words)):
+        run = sum(lens[:i]) + i - 1
+        d = abs(run - (total - run - 1))
+        if d < gap:
+            gap, best = d, i
+    return best
+
+
+def break_text(ass_text, text):
+    """Replace the space before the split word with an ASS line break (works on plain and karaoke text, tags hold no spaces)."""
+    k = split_index(text)
+    if not k:
+        return ass_text
+    parts = ass_text.split(" ")
+    return " ".join(parts[:k]) + chr(92) + "N" + " ".join(parts[k:])

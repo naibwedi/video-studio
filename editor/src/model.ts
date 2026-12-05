@@ -13,9 +13,10 @@ export const TRANSITIONS: { id: string; label: string }[] = [
 export interface Shot { id: string; at: number; clip: string; start: number; pan: number; transition: string; look?: string; move?: string }
 export interface Fx { glow: number; dust: boolean; pulse: number; flash: number[] }
 export const DEFAULT_FX: Fx = { glow: 0, dust: false, pulse: 0, flash: [] };
-export const LOOKS: [string, string][] = [["", "Normal colours"], ["warm", "Warm gold"], ["night", "Night blue"], ["film", "Faded film"], ["mono", "Black and white"], ["dramatic", "Deep contrast"], ["dawn", "Soft dawn"]];
-export const MOVES: [string, string][] = [["", "Default drift"], ["in", "Slow push in"], ["out", "Slow pull out"], ["left", "Drift left"], ["right", "Drift right"], ["up", "Rise"], ["still", "Hold still"]];
-export interface SubStyle { preset: string; color: string; active: string; outline: number; outline_color: string; scale: number; position: "bottom" | "middle" | "top"; karaoke: boolean; glow?: boolean; reveal?: boolean; font?: string }
+export const LOOKS: [string, string][] = [["", "Normal colours"], ["warm", "Warm gold"], ["night", "Night blue"], ["film", "Faded film"], ["mono", "Black and white"], ["dramatic", "Deep contrast"], ["dawn", "Soft dawn"], ["cinema", "Cinema teal and orange"], ["golden", "Golden hour"], ["heaven", "Heavenly light"], ["ember", "Ember red"], ["sepia", "Old sepia"], ["vivid", "Vivid colour"], ["dreamy", "Dreamy soft"]];
+export const MOVES: [string, string][] = [["", "Default drift"], ["in", "Slow push in"], ["out", "Slow pull out"], ["left", "Drift left"], ["right", "Drift right"], ["up", "Rise"], ["still", "Hold still"], ["diag", "Drift diagonal"], ["breathe", "Breathing zoom"], ["sway", "Gentle sway"]];
+export interface SubStyle { preset: string; color: string; active: string; outline: number; outline_color: string; scale: number; position: "bottom" | "middle" | "top"; karaoke: boolean; glow?: boolean; reveal?: boolean; font?: string; split?: boolean; motion?: "none" | "rise" | "slide" | "zoom" | "drift" | "blur" }
+export const LYRIC_MOTIONS: [string, string][] = [["none", "Fade only"], ["rise", "Rise up"], ["slide", "Slide in"], ["zoom", "Zoom in"], ["drift", "Slow push"], ["blur", "Blur to sharp"]];
 /** Lyric fonts: id, label, family name, file in library/fonts (empty = the system Ebrima). Same list as core/fonts.py. */
 export const FONTS: { id: string; label: string; family: string; file: string }[] = [
   { id: "ebrima", label: "Ebrima (default)", family: "Ebrima", file: "" },
@@ -175,3 +176,12 @@ export function fmtTc(t: number, fps = 24) {
   return `${h ? p(h) + ":" : ""}${p(m)}:${p(s)}:${p(f)}`;
 }
 export const fmtShort = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+
+/** Same break as the render: halves of about equal length (index of the first word of the 2nd half, 0 when the line is too short). */
+export function splitIndex(words: string[]): number {
+  if (words.length < 3) return 0;
+  const total = words.reduce((a, w) => a + w.length, 0) + words.length - 1;
+  let best = 0, gap = total;
+  for (let i = 1; i < words.length; i++) { const run = words.slice(0, i).reduce((a, w) => a + w.length, 0) + i - 1; const d = Math.abs(run - (total - run - 1)); if (d < gap) { gap = d; best = i; } }
+  return best;
+}
