@@ -37,7 +37,7 @@ export const SUB_PRESETS: Record<string, Partial<SubStyle> & { label: string }> 
 export interface Beats { bpm: number; beats: number[]; downbeats: number[] }
 export interface Line { id: string; text: string; start: number; end: number; keywords?: string[] }
 export interface Popup { id: string; at: number; dur: number; click: number; tagline: string }
-export interface Card { text?: string; subtitle?: string; title?: string; handle?: string; tagline?: string; in: number; out?: number | null }
+export interface Card { text?: string; subtitle?: string; title?: string; handle?: string; tagline?: string; font?: string; in: number; out?: number | null }
 export interface Style {
   channel: { name: string; handle: string };
   logo: { in: number | null; out: number | null };

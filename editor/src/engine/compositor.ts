@@ -238,7 +238,8 @@ export class Compositor {
         const ls = (v ? 300 : 250) * k, top = H * (v ? 0.14 : 0.12), ty = top + ls + 35 * k;
         ctx.fillStyle = "rgba(0,0,0,0.47)"; ctx.fillRect(0, top - 30 * k, W, ty + 250 * k - (top - 30 * k));
         this.roundLogo((W - ls) / 2, top, ls, 1);
-        this.text(tc.text ?? "", W / 2, ty + (v ? 130 : 150) * k, (v ? 130 : 150) * k, GOLD);
+        const tf = lyricFont(tc.font, () => this.onFontReady?.());
+        this.text(tc.text ?? "", W / 2, ty + (v ? 130 : 150) * k, (v ? 130 : 150) * k, GOLD, tc.font && tc.font !== "ebrima" ? { weight: tf.weight, font: tf.stack } : undefined);
         if (tc.subtitle) this.text(tc.subtitle, W / 2, ty + (v ? 130 : 150) * k + (v ? 70 : 78) * k, (v ? 42 : 46) * k, CREAM);
         ctx.restore();
       }
@@ -268,7 +269,8 @@ export class Compositor {
         const ls = (v ? 300 : 240) * k, top = H * (v ? 0.25 : 0.16);
         this.roundLogo((W - ls) / 2, top, ls, 1);
         const y0 = top + ls + 40 * k;
-        this.text(ec.title ?? "", W / 2, y0 + 70 * k, (v ? 96 : 90) * k, GOLD);
+        const ef = lyricFont(ec.font, () => this.onFontReady?.());
+        this.text(ec.title ?? "", W / 2, y0 + 70 * k, (v ? 96 : 90) * k, GOLD, ec.font && ec.font !== "ebrima" ? { weight: ef.weight, font: ef.stack } : undefined);
         this.text(ec.handle ?? "", W / 2, y0 + 70 * k + 90 * k, (v ? 54 : 50) * k, GOLD);
         if (ec.tagline) this.text(ec.tagline, W / 2, y0 + 70 * k + 160 * k, (v ? 36 : 34) * k, CREAM, { weight: 400, font: "Georgia, serif" });
         ctx.restore();

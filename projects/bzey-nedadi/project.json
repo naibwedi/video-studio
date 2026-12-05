@@ -9,8 +9,8 @@
   "lines": [
    {
     "text": "ብዘይ ነዳዲ ፍቕርኻ ኣቃጺሉኒ",
-    "start": 17.36,
-    "end": 23.56
+    "start": 17.38,
+    "end": 23.58
    },
    {
     "text": "ብዘይ ግዴታ ዉዕለታ ማሪኹኒ",
@@ -49,12 +49,12 @@
    },
    {
     "text": "ብዘይ ነዳዲ ፍቅርካ",
-    "start": 74.16,
-    "end": 74.31
+    "start": 73.95,
+    "end": 74.85
    },
    {
     "text": "ብዘይ ነዳዲ ፍቕርኻ ኣቃጺሉኒ",
-    "start": 74.31,
+    "start": 74.91,
     "end": 81.09
    },
    {
@@ -70,21 +70,23 @@
    {
     "text": "ሰንሰለተይ ኣዉዲቑ ፈዊሱ",
     "start": 98.5,
-    "end": 104.17
+    "end": 104.9
    }
   ],
   "style": {
-   "preset": "classic",
-   "color": "#F5F5F5",
-   "active": "#E9BE5C",
-   "outline": 3.0,
+   "preset": "custom",
+   "color": "#FFFFFF",
+   "active": "#FFD54A",
+   "outline": 6.0,
    "outline_color": "#000000",
-   "scale": 1.0,
+   "scale": 1.45,
    "position": "bottom",
-   "karaoke": false,
-   "glow": false,
-   "reveal": false,
-   "font": "ebrima"
+   "karaoke": true,
+   "glow": true,
+   "reveal": true,
+   "font": "agbalumo",
+   "split": true,
+   "motion": "rise"
   }
  },
  "overlays": {
@@ -95,26 +97,381 @@
   },
   "title_card": {
    "text": "ብዘይ ነዳዲ",
-   "subtitle": "",
+   "subtitle": "seb tibeb ሰብ ጥበብ",
+   "font": "habesha-zibriqriq",
    "in": 1.0,
-   "out": 6.0
+   "out": 8.0
   },
-  "end_card": null,
-  "popups": []
+  "end_card": {
+   "title": "ብዘይ ነዳዲ",
+   "handle": "@sebtibeb-tube",
+   "tagline": "SUBSCRIBE FOR MORE MEZMUR",
+   "font": "habesha-zibriqriq",
+   "in": 128.0
+  },
+  "popups": [
+   {
+    "at": 30.0,
+    "dur": 5.0,
+    "click": 2.6,
+    "tagline": "Subscribe for more mezmur"
+   }
+  ]
  },
  "shots": [
   {
    "at": 0.0,
-   "clip": "6988904",
-   "start": 2.0,
+   "clip": "17795659",
+   "start": 0.0,
+   "pan": 0.5,
+   "look": "ember",
+   "move": "in"
+  },
+  {
+   "at": 8.0,
+   "clip": "11755693",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "heaven",
+   "move": "in"
+  },
+  {
+   "at": 16.0,
+   "clip": "9000043",
+   "start": 0.0,
    "pan": 0.5
+  },
+  {
+   "at": 18.0,
+   "clip": "14090582",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 19.8,
+   "clip": "13220869",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 21.3,
+   "clip": "7033774",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 22.86,
+   "clip": "9000042",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 24.1,
+   "clip": "10627048",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 25.42,
+   "clip": "9000040",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 27.2,
+   "clip": "10490303",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 29.0,
+   "clip": "10628867",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 30.6,
+   "clip": "16587649",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 32.24,
+   "clip": "9000036",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 34.5,
+   "clip": "5609764",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 36.92,
+   "clip": "9000013",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 38.9,
+   "clip": "5861497",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 40.91,
+   "clip": "12797959",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "fadeblack"
+  },
+  {
+   "at": 43.05,
+   "clip": "2544526",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 45.79,
+   "clip": "9645541",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 47.82,
+   "clip": "10620234",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 50.89,
+   "clip": "7526166",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 54.21,
+   "clip": "9362165",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 57.74,
+   "clip": "20103690",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 60.47,
+   "clip": "8318959",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 63.43,
+   "clip": "9000033",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 66.24,
+   "clip": "9000046",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 70.65,
+   "clip": "10628867",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 74.0,
+   "clip": "9000043",
+   "start": 0.0,
+   "pan": 0.5
+  },
+  {
+   "at": 76.0,
+   "clip": "14090582",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 77.8,
+   "clip": "13220869",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 79.3,
+   "clip": "7033774",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 80.86,
+   "clip": "9000042",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 82.1,
+   "clip": "10627048",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 83.42,
+   "clip": "9000040",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 85.2,
+   "clip": "10490303",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 87.0,
+   "clip": "10628867",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 88.6,
+   "clip": "16587649",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 90.24,
+   "clip": "9000036",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 92.5,
+   "clip": "5609764",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 94.92,
+   "clip": "9000013",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 96.9,
+   "clip": "5861497",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 98.91,
+   "clip": "12797959",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "fadeblack"
+  },
+  {
+   "at": 101.05,
+   "clip": "2544526",
+   "start": 1.0,
+   "pan": 0.5
+  },
+  {
+   "at": 103.79,
+   "clip": "9645541",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 105.82,
+   "clip": "10620234",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 109.11,
+   "clip": "9362165",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 112.64,
+   "clip": "20103690",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 115.37,
+   "clip": "8318959",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 118.33,
+   "clip": "9000033",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 121.14,
+   "clip": "9000046",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve"
+  },
+  {
+   "at": 125.55,
+   "clip": "10628867",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve"
   }
  ],
  "fx": {
-  "glow": 0.0,
-  "dust": false,
-  "pulse": 0.0,
-  "flash": []
+  "glow": 0.75,
+  "dust": true,
+  "pulse": 0.04,
+  "flash": [
+   1.4,
+   17.7,
+   32.5,
+   44.5
+  ]
  },
  "channel": {
   "name": "seb tibeb ሰብ ጥበብ",

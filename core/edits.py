@@ -4,7 +4,7 @@ A 'doc' is the same shape the editor works with: numeric times in seconds, shots
 Indices in the operations are 1-based ("shot 5", "line 3"), as they appear in the editor.
 """
 import json, os, re
-from . import draft, fx, paths, project, textstyle
+from . import fonts, draft, fx, paths, project, textstyle
 
 MIN_SHOT = 0.5
 
@@ -60,6 +60,8 @@ def save_project(name, data):
                         ov[key] = None
                     else:
                         ov[key] = {f: str(c.get(f, "")) for f in fields}
+                        if c.get("font"):
+                            ov[key]["font"] = fonts.clean(c["font"])
                         ov[key]["in"] = num(c.get("in")) or 0.0
                         if key == "title_card":
                             ov[key]["out"] = num(c.get("out")) or 6.0

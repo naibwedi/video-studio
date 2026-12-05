@@ -73,6 +73,17 @@ def font(size, bold=True, serif=False):
         return ImageFont.load_default()
 
 
+def card_font(cfg, size, bold=True, serif=False):
+    """Font of a title / end card: the one picked in the card's "font" (see core/fonts.py), else the usual Ebrima / Georgia."""
+    fid = cfg.get("font")
+    if fid in fonts.FONTS and fonts.FONTS[fid][1]:
+        try:
+            return ImageFont.truetype(os.path.join(fonts.LIB, fonts.FONTS[fid][1]), size)
+        except OSError:
+            pass
+    return font(size, bold, serif)
+
+
 def round_logo(path, size):
     logo = Image.open(path).convert("RGB").resize((size, size), Image.LANCZOS)
     mask = Image.new("L", (size * 4, size * 4), 0)
@@ -108,9 +119,9 @@ def make_title(p, W, H, vertical, path):
     img = band
     img.alpha_composite(round_logo(paths_file(p, cfg.get("logo", p["overlays"]["logo"]["image"])), ls), ((W - ls) // 2, top))
     d = ImageDraw.Draw(img)
-    centered(d, W, ty, cfg["text"], font(130 if vertical else 150), GOLD)
+    centered(d, W, ty, cfg["text"], card_font(cfg, 130 if vertical else 150), GOLD)
     if cfg.get("subtitle"):
-        centered(d, W, ty + (170 if vertical else 190), cfg["subtitle"], font(42 if vertical else 46), CREAM)
+        centered(d, W, ty + (170 if vertical else 190), cfg["subtitle"], card_font(cfg, 42 if vertical else 46), CREAM)
     img.save(path)
 
 
@@ -122,8 +133,8 @@ def make_end(p, W, H, vertical, path):
     top = int(H * (0.25 if vertical else 0.16))
     img.alpha_composite(round_logo(paths_file(p, cfg.get("logo", p["overlays"]["logo"]["image"])), ls), ((W - ls) // 2, top))
     y0 = top + ls + 40
-    centered(d, W, y0, cfg["title"], font(96 if vertical else 90), GOLD)
-    centered(d, W, y0 + 130, cfg["handle"], font(54 if vertical else 50), GOLD)
+    centered(d, W, y0, cfg["title"], card_font(cfg, 96 if vertical else 90), GOLD)
+    centered(d, W, y0 + 130, cfg["handle"], card_font(cfg, 54 if vertical else 50), GOLD)
     if cfg.get("tagline"):
         centered(d, W, y0 + 210, cfg["tagline"], font(36 if vertical else 34, serif=True), (245, 232, 200, 255))
     img.save(path)

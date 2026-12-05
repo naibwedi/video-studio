@@ -243,6 +243,7 @@ function CardPanel({ kind }: { kind: "title" | "end" | "logo" }) {
         <div className="sect">Title card</div>
         <TextField label="Title" value={c.text ?? ""} onCommit={v => set({ text: v })} />
         <TextField label="Small line" value={c.subtitle ?? ""} onCommit={v => set({ subtitle: v })} />
+        <label className="field"><span>Font</span><select value={c.font ?? "ebrima"} onChange={e => set({ font: e.target.value })}>{FONTS.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
         <div className="grid2"><NumField label="Fades in at (s)" value={c.in} min={0} onCommit={v => set({ in: v ?? c.in })} /><NumField label="Gone at (s)" value={c.out ?? 8} min={1} onCommit={v => set({ out: v ?? 8 })} /></div>
         <button className="danger" onClick={() => { commit(d => patchStyle(d, { title_card: null })); setSel(null); }}><Trash2 size={14} /> Remove card</button>
       </div>
@@ -256,6 +257,7 @@ function CardPanel({ kind }: { kind: "title" | "end" | "logo" }) {
       <TextField label="Title" value={c.title ?? ""} onCommit={v => set({ title: v })} />
       <TextField label="Handle" value={c.handle ?? ""} onCommit={v => set({ handle: v })} />
       <TextField label="Tagline" value={c.tagline ?? ""} onCommit={v => set({ tagline: v })} />
+      <label className="field"><span>Font</span><select value={c.font ?? "ebrima"} onChange={e => set({ font: e.target.value })}>{FONTS.map(f => <option key={f.id} value={f.id}>{f.label}</option>)}</select></label>
       <NumField label="Fades in at (s)" value={c.in} min={0} onCommit={v => set({ in: v ?? c.in })} />
       <button className="danger" onClick={() => { commit(d => patchStyle(d, { end_card: null })); setSel(null); }}><Trash2 size={14} /> Remove card</button>
     </div>
