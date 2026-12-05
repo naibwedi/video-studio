@@ -1,0 +1,254 @@
+{
+ "title": "ብዘይ ነዳዲ",
+ "audio": "audio/bzey-tiktok.wav",
+ "sizes": [
+  "9x16"
+ ],
+ "subtitles": {
+  "lines": [
+   {
+    "text": "ብዘይ ነዳዲ ፍቕርኻ ኣቃጺሉኒ",
+    "start": 1.36,
+    "end": 7.56
+   },
+   {
+    "text": "ብዘይ ግዴታ ዉዕለታ ማሪኹኒ",
+    "start": 9.42,
+    "end": 16.36
+   },
+   {
+    "text": "ፍቅርኻ ናዓይ ከመስግነካ ኣገዲዱኒ",
+    "start": 17.74,
+    "end": 24.7
+   },
+   {
+    "text": "ሰንሰለተይ ኣዉዲቑ ፈዊሱኒ",
+    "start": 24.96,
+    "end": 31.38
+   },
+   {
+    "text": "ተማሪኸ ንኽብሪ ንሓርነት",
+    "start": 32.5,
+    "end": 37.98
+   },
+   {
+    "text": "ተቓጺለ ብፍቅሪ ብናትካ ዉዕለት",
+    "start": 38.16,
+    "end": 44.08
+   },
+   {
+    "text": "ከናፍረይ ምስጋናኻ ክነግራ",
+    "start": 44.5,
+    "end": 49.88
+   },
+   {
+    "text": "ኣብ ደጌኻ ክነብር ፍቀደለይ ሓደራ",
+    "start": 50.24,
+    "end": 57.8
+   }
+  ],
+  "style": {
+   "preset": "gold",
+   "color": "#F5EBD0",
+   "active": "#E9BE5C",
+   "outline": 3.0,
+   "outline_color": "#000000",
+   "scale": 1.0,
+   "position": "middle",
+   "karaoke": true,
+   "glow": true,
+   "reveal": true,
+   "font": "bela-bereka"
+  }
+ },
+ "overlays": {
+  "logo": {
+   "image": "library/brand/logo.jpg",
+   "in": 3.0,
+   "out": null
+  },
+  "title_card": {
+   "text": "ብዘይ ነዳዲ",
+   "subtitle": "seb tibeb ሰብ ጥበብ",
+   "in": 0.3,
+   "out": 2.9
+  },
+  "end_card": {
+   "title": "ብዘይ ነዳዲ",
+   "handle": "@sebtibeb-tube",
+   "tagline": "FULL VIDEO ON YOUTUBE",
+   "in": 55.0
+  },
+  "popups": []
+ },
+ "shots": [
+  {
+   "at": 0.0,
+   "clip": "9000043",
+   "start": 0.0,
+   "pan": 0.5,
+   "look": "dramatic",
+   "move": "in"
+  },
+  {
+   "at": 3.8,
+   "clip": "13220869",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "night",
+   "move": "in"
+  },
+  {
+   "at": 6.86,
+   "clip": "9000042",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
+  },
+  {
+   "at": 9.42,
+   "clip": "9000040",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
+  },
+  {
+   "at": 13.0,
+   "clip": "8164238",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "film",
+   "move": "in"
+  },
+  {
+   "at": 16.24,
+   "clip": "9000036",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "dawn",
+   "move": "in"
+  },
+  {
+   "at": 20.92,
+   "clip": "9000041",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "left"
+  },
+  {
+   "at": 24.91,
+   "clip": "12797959",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "fadeblack",
+   "look": "dramatic",
+   "move": "in"
+  },
+  {
+   "at": 28.1,
+   "clip": "7519241",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
+  },
+  {
+   "at": 31.82,
+   "clip": "16587649",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "dawn",
+   "move": "out"
+  },
+  {
+   "at": 34.89,
+   "clip": "9000045",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "up"
+  },
+  {
+   "at": 38.21,
+   "clip": "9000038",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
+  },
+  {
+   "at": 41.74,
+   "clip": "9000022",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
+  },
+  {
+   "at": 44.47,
+   "clip": "9000031",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "right"
+  },
+  {
+   "at": 47.43,
+   "clip": "5875513",
+   "start": 1.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "warm",
+   "move": "in"
+  },
+  {
+   "at": 50.24,
+   "clip": "9000046",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "dawn",
+   "move": "in"
+  },
+  {
+   "at": 53.93,
+   "clip": "9000037",
+   "start": 0.0,
+   "pan": 0.5,
+   "transition": "dissolve",
+   "look": "dawn",
+   "move": "out"
+  }
+ ],
+ "fx": {
+  "glow": 0.5,
+  "dust": true,
+  "pulse": 0.04,
+  "flash": [
+   1.4,
+   17.7,
+   32.5,
+   44.5
+  ]
+ },
+ "channel": {
+  "name": "seb tibeb ሰብ ጥበብ",
+  "handle": "@sebtibeb-tube"
+ },
+ "theme": []
+}

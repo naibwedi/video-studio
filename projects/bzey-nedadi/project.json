@@ -1,0 +1,124 @@
+{
+ "title": "ብዘይ ነዳዲ",
+ "audio": "audio/bzey.wav",
+ "sizes": [
+  "16x9",
+  "9x16"
+ ],
+ "subtitles": {
+  "lines": [
+   {
+    "text": "ብዘይ ነዳዲ ፍቕርኻ ኣቃጺሉኒ",
+    "start": 17.36,
+    "end": 23.56
+   },
+   {
+    "text": "ብዘይ ግዴታ ዉዕለታ ማሪኹኒ",
+    "start": 25.42,
+    "end": 32.36
+   },
+   {
+    "text": "ፍቅርኻ ናዓይ ከመስግነካ ኣገዲዱኒ",
+    "start": 33.74,
+    "end": 40.7
+   },
+   {
+    "text": "ሰንሰለተይ ኣዉዲቑ ፈዊሱኒ",
+    "start": 40.96,
+    "end": 47.38
+   },
+   {
+    "text": "ተማሪኸ ንኽብሪ ንሓርነት",
+    "start": 48.5,
+    "end": 53.98
+   },
+   {
+    "text": "ተቓጺለ ብፍቅሪ ብናትካ ዉዕለት",
+    "start": 54.16,
+    "end": 60.08
+   },
+   {
+    "text": "ከናፍረይ ምስጋናኻ ክነግራ",
+    "start": 60.5,
+    "end": 65.88
+   },
+   {
+    "text": "ኣብ ደጌኻ ክነብር ፍቀደለይ ሓደራ",
+    "start": 66.24,
+    "end": 73.8
+   },
+   {
+    "text": "ብዘይ ነዳዲ ፍቅርካ",
+    "start": 74.16,
+    "end": 74.31
+   },
+   {
+    "text": "ብዘይ ነዳዲ ፍቕርኻ ኣቃጺሉኒ",
+    "start": 74.31,
+    "end": 81.09
+   },
+   {
+    "text": "ብዘይ ግዴታ ዉዕለታ ማሪኹኒ",
+    "start": 82.94,
+    "end": 89.89
+   },
+   {
+    "text": "ፍቅርኻ ናዓይ ከመስግነካ ኣገዲዱኒ",
+    "start": 91.28,
+    "end": 98.22
+   },
+   {
+    "text": "ሰንሰለተይ ኣዉዲቑ ፈዊሱ",
+    "start": 98.5,
+    "end": 104.17
+   }
+  ],
+  "style": {
+   "preset": "classic",
+   "color": "#F5F5F5",
+   "active": "#E9BE5C",
+   "outline": 3.0,
+   "outline_color": "#000000",
+   "scale": 1.0,
+   "position": "bottom",
+   "karaoke": false,
+   "glow": false,
+   "reveal": false,
+   "font": "ebrima"
+  }
+ },
+ "overlays": {
+  "logo": {
+   "image": "library/brand/logo.jpg",
+   "in": 3.0,
+   "out": null
+  },
+  "title_card": {
+   "text": "ብዘይ ነዳዲ",
+   "subtitle": "",
+   "in": 1.0,
+   "out": 6.0
+  },
+  "end_card": null,
+  "popups": []
+ },
+ "shots": [
+  {
+   "at": 0.0,
+   "clip": "6988904",
+   "start": 2.0,
+   "pan": 0.5
+  }
+ ],
+ "fx": {
+  "glow": 0.0,
+  "dust": false,
+  "pulse": 0.0,
+  "flash": []
+ },
+ "channel": {
+  "name": "seb tibeb ሰብ ጥበብ",
+  "handle": "@sebtibeb-tube"
+ },
+ "theme": []
+}
