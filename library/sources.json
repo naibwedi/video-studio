@@ -374,5 +374,13 @@
   "license": "CC BY 2.0",
   "page": "https://commons.wikimedia.org/wiki/File:West_Window,_New_Church_of_St._Mary_of_Zion,_Axum,_Ethiopia_(2844667098).jpg",
   "query": "Axum Church of Our Lady Mary of Zion"
+ },
+ "9100001": {
+  "kind": "photo",
+  "title": "Choir, Ethiopian Orthodox Church, Brisbane.JPG",
+  "author": "Masalai (talk)",
+  "license": "Public domain",
+  "page": "https://commons.wikimedia.org/wiki/File:Choir,_Ethiopian_Orthodox_Church,_Brisbane.JPG",
+  "query": "test"
  }
 }

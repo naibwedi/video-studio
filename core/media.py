@@ -10,12 +10,12 @@ from . import draft, paths
 FIRST_ID = 9100001
 PHOTO_SECONDS = 12
 PHOTO_EXT = (".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif")
-VIDEO_EXT = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi")
+VIDEO_EXT = (".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".ogv")
 
 
 def next_id():
     ids = [int(f[1:-4]) for f in os.listdir(paths.STOCK) if re.fullmatch(r"p\d+\.mp4", f)] if os.path.isdir(paths.STOCK) else []
-    return str(max([FIRST_ID - 1] + [i for i in ids if i >= FIRST_ID]) + 1)
+    return str(max([FIRST_ID - 1] + [i for i in ids if FIRST_ID <= i < 9200000]) + 1)
 
 
 def _video_size(path):

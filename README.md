@@ -339,3 +339,9 @@ picks and shows you footage to choose from, and builds it.
 
 ## Lyric fonts (v0.10)
 Pick the font of the lyrics in the editor (Lyrics look > Font). Choices: Ebrima (default), Habesha Serif (Zibriqriq, Distort, Distort Italic), Agbalumo and Bela Bereka. The font files are in `library/fonts` (see the README there for licences); to add another, copy the .ttf there and add one line to `core/fonts.py` and to `FONTS` in `editor/src/model.ts` (use the font's full name, not just its family). `set_text_style` through Claude does not know about fonts yet.
+
+## Your own media and web search (v0.11)
+
+In the editor's **Media** panel: the upload arrow adds your own photos or videos (or drop files on the panel); the globe button searches
+Wikimedia Commons for free-to-use photos and videos (no key). Added files get numbers from 9100001 and the tag `mine` or `web`.
+Web files that need a credit (CC BY / CC BY-SA) are listed in `library/sources.json`, and `studio youtube` puts the credit line in the description.

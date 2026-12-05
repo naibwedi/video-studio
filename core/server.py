@@ -5,7 +5,7 @@ because two renders at once have damaged files before.
 """
 import array, contextlib, io, json, mimetypes, os, queue, re, secrets, shutil, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from . import agent, beats, chat, clipsearch, draft, media, paths, project, qc, tools, versions
+from . import agent, beats, chat, clipsearch, draft, media, online, paths, project, qc, tools, versions
 from .edits import save_project
 
 TOKEN = secrets.token_hex(16)          # the page carries it; other websites cannot know it
@@ -309,6 +309,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(versions.listing(m[1]))
             if path == "/api/templates":
                 return self.send_json(versions.template_names())
+            if path == "/api/online/search":
+                return self.send_json(online.search(q.get("q", [""])[0], q.get("kind", ["photo"])[0]))
             if path == "/api/search":
                 query = q.get("q", [""])[0].strip()
                 if not query:
@@ -485,6 +487,9 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     return self.send_json({"error": "unknown action"}, 400)
                 return self.send_json(job_view(job))
+            if path == "/api/online/import":
+                body = self.body_json()
+                return self.send_json(online.import_item(body.get("item") or {}, body.get("query", "")))
             if path == "/api/media":
                 filename = os.path.basename(q.get("filename", ["media"])[0])
                 n = int(self.headers.get("Content-Length") or 0)

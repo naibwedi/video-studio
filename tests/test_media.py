@@ -30,3 +30,16 @@ class MediaTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NextIdTest(unittest.TestCase):
+    def test_pexels_numbers_do_not_move_my_range(self):
+        tmp = tempfile.mkdtemp()
+        old = paths.STOCK
+        paths.STOCK = tmp
+        try:
+            for n in ("p20750080.mp4", "p9100003.mp4", "pb123.mp4"):
+                open(os.path.join(tmp, n), "wb").close()
+            self.assertEqual(media.next_id(), "9100004")
+        finally:
+            paths.STOCK = old
