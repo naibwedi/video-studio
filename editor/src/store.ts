@@ -18,7 +18,7 @@ interface State {
   sel: Sel;
   t: number; seekId: number; playing: boolean; rate: number;
   ppx: number; aspect: "16x9" | "9x16"; snap: boolean; tool: Tool; snapLine: number | null;
-  clips: Clip[]; jobs: Job[]; toasts: Toast[]; peaks: number[];
+  clips: Clip[]; reloadClips: () => Promise<void>; jobs: Job[]; toasts: Toast[]; peaks: number[];
   rev: string; conflict: boolean;
   beats: Beats | null; showBeats: boolean; autosave: boolean; editedAt: number; savedAt: number | null; home: boolean;
   setShowBeats(v: boolean): void; setAutosave(v: boolean): void; setHome(v: boolean): void;
@@ -46,6 +46,7 @@ export const useStore = create<State>((set, get) => ({
   setShowBeats(showBeats) { set({ showBeats }); },
   setAutosave(autosave) { localStorage.setItem("studio.autosave", autosave ? "1" : "0"); set({ autosave }); },
   setHome(home) { set({ home }); },
+  async reloadClips() { set({ clips: await api<Clip[]>("/api/clips") }); },
 
   async init() {
     try {

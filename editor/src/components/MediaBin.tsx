@@ -1,5 +1,5 @@
-import { useMemo, useState } from "react";
-import { Images, Search, Sparkles } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import { Images, Search, Sparkles, Upload } from "lucide-react";
 import { api, thumbUrl } from "../api";
 import { patchShot, shotIndexAt } from "../model";
 import { useStore } from "../store";
@@ -35,6 +35,26 @@ export function MediaBin() {
       && words.every(w => c.id.includes(w) || c.tags.some(t => norm(t).startsWith(w)))).slice(0, 200);
   }, [clips, q, faces, tag, meaning, hits]);
 
+  const pick = useRef<HTMLInputElement>(null);
+  const [sending, setSending] = useState("");
+  /** Send photos / videos from this PC to the library, one by one (the server converts each into a clip). */
+  const upload = async (files: FileList | File[]) => {
+    const st = useStore.getState(), list = Array.from(files);
+    let last = "";
+    for (const [i, file] of list.entries()) {
+      setSending(`${i + 1}/${list.length}  ${file.name}`);
+      try {
+        const r = await fetch(`/api/media?filename=${encodeURIComponent(file.name)}`, { method: "POST", headers: { "X-Studio-Token": window.STUDIO_TOKEN }, body: file });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || r.statusText);
+        last = j.id;
+      } catch (e: any) { st.toast(`${file.name}: ${e.message}`, "bad"); }
+    }
+    setSending("");
+    await st.reloadClips();
+    if (last) { setQ(last); setTag(null); setMeaning(false); setHits(null); st.toast(`Added to the library as #${last}. Drag it onto a shot, or double-click it.`, "ok"); }
+  };
+
   /** Double-click: put this clip into the selected shot, or the shot under the playhead. */
   const use = (id: string) => {
     const s = useStore.getState();
@@ -46,8 +66,11 @@ export function MediaBin() {
   };
 
   return (
-    <aside className="bin panel">
-      <div className="ph"><Images size={14} /> Media <span className="grow" /><span className="dim mono" style={{ textTransform: "none" }}>{busy ? "searching…" : list.length}</span></div>
+    <aside className="bin panel" onDragOver={e => { if (e.dataTransfer.types.includes("Files")) e.preventDefault(); }}
+      onDrop={e => { if (e.dataTransfer.files.length) { e.preventDefault(); void upload(e.dataTransfer.files); } }}>
+      <div className="ph"><Images size={14} /> Media <span className="grow" /><span className="dim mono" style={{ textTransform: "none" }}>{sending || (busy ? "searching…" : list.length)}</span>
+        <button className="ico ghost" title="Add your own photos or videos from this PC (or drop files on this panel)" disabled={!!sending} onClick={() => pick.current?.click()}><Upload size={14} /></button>
+        <input ref={pick} type="file" multiple hidden accept="image/*,video/*" onChange={e => { if (e.target.files?.length) void upload(e.target.files); e.target.value = ""; }} /></div>
       <div className="bin-search">
         <div style={{ position: "relative", flex: 1 }}>
           <Search size={13} style={{ position: "absolute", left: 8, top: 8, color: "var(--dim)" }} />

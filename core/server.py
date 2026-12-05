@@ -5,7 +5,7 @@ because two renders at once have damaged files before.
 """
 import array, contextlib, io, json, mimetypes, os, queue, re, secrets, shutil, subprocess, sys, threading, time, urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from . import agent, beats, chat, clipsearch, draft, paths, project, qc, tools, versions
+from . import agent, beats, chat, clipsearch, draft, media, paths, project, qc, tools, versions
 from .edits import save_project
 
 TOKEN = secrets.token_hex(16)          # the page carries it; other websites cannot know it
@@ -485,6 +485,26 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     return self.send_json({"error": "unknown action"}, 400)
                 return self.send_json(job_view(job))
+            if path == "/api/media":
+                filename = os.path.basename(q.get("filename", ["media"])[0])
+                n = int(self.headers.get("Content-Length") or 0)
+                if n <= 0 or n > 3 * 1024 ** 3:
+                    return self.send_json({"error": "Empty file, or bigger than 3 GB."}, 400)
+                os.makedirs(os.path.join(paths.CACHE, "dl"), exist_ok=True)
+                tmp = os.path.join(paths.CACHE, "dl", f"upload-{secrets.token_hex(4)}{os.path.splitext(filename)[1].lower()}")
+                try:
+                    with open(tmp, "wb") as fh:
+                        left = n
+                        while left:
+                            chunk = self.rfile.read(min(1 << 20, left))
+                            if not chunk:
+                                break
+                            fh.write(chunk)
+                            left -= len(chunk)
+                    return self.send_json(media.add(tmp, filename))
+                finally:
+                    if os.path.exists(tmp):
+                        os.remove(tmp)
             if path == "/api/upload":
                 name, filename = q.get("name", [""])[0], q.get("filename", ["song.wav"])[0]
                 if not valid_name(name):
