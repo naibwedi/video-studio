@@ -62,6 +62,8 @@ function RenderMenu() {
           <button onClick={() => run("build", { preview: true })}><Film size={14} /> Quick preview (half size, both sizes)</button>
           <button onClick={() => run("build", { preview: false })}><Film size={14} /> Full build (sound + subtitles)</button>
           <button onClick={() => run("build", { preview: false, variant: "video_only" })}><Film size={14} /> Silent video only (for CapCut)</button>
+          <button onClick={() => run("build", { preview: false, size: "9x16" })} title="Only the 9:16 video (TikTok / Shorts), with sound and subtitles"><Film size={14} /> 9:16 only: full build</button>
+          <button onClick={() => run("export", { size: "9x16" })} title="Only the 9:16 video, plus the CapCut set, thumbnails and the YouTube text"><Rocket size={14} /> 9:16 only: export (publish-ready)</button>
           <button onClick={() => run("export")} title="Both sizes with sound, the CapCut set, thumbnails and the YouTube text"><Rocket size={14} /> Export everything (publish-ready)</button>
           <div style={{ height: 1, background: "var(--line)", margin: "4px 0" }} />
           <button onClick={() => run("youtube")}><Youtube size={14} /> YouTube title, description, tags</button>

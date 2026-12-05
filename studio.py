@@ -105,7 +105,7 @@ def cmd_thumb(a):
 def cmd_export(a):
     """Everything for one video in one go: both sizes with sound, the silent CapCut set (video + MP3 + SRT), thumbnails and the YouTube text."""
     p = project.load(a.project)
-    for size in p["sizes"]:
+    for size in ([a.size] if getattr(a, "size", None) else p["sizes"]):
         tools.check(render.build(p, size, "full"))
     tools.pack(p)
     p = project.load(a.project)
@@ -324,6 +324,7 @@ def main():
                        ("crop", cmd_crop, "set the 9:16 crop of every shot to follow what stands out")):
         sub.add_parser(nm, help=hp).add_argument("project")
         sub.choices[nm].set_defaults(f=fn)
+    sub.choices["export"].add_argument("--size", choices=["16x9", "9x16"], help="export only this size (default: both)")
     sub.add_parser("index", help="index the footage library for search by meaning (first run downloads a model)").set_defaults(f=cmd_index)
 
     sub.add_parser("doctor", help="check the setup").set_defaults(f=cmd_doctor)

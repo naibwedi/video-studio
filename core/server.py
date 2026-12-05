@@ -475,7 +475,7 @@ class Handler(BaseHTTPRequestHandler):
                 elif action == "align":
                     job = add_job(f"align lyrics {name}", ["align", name])
                 elif action == "export":
-                    job = add_job(f"export everything {name}", ["export", name])
+                    job = add_job(f"export {name}" + (f" {size} only" if size != "all" else " everything"), ["export", name] + ([] if size == "all" else ["--size", size]))
                 elif action == "youtube":
                     job = add_job(f"YouTube pack {name}", ["youtube", name])
                 elif action == "index":
