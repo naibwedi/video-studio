@@ -1349,5 +1349,45 @@
    "pan"
   ],
   "dur": 6.0
+ },
+ "9100011": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "nat1",
+   "still"
+  ],
+  "dur": 12.0
+ },
+ "9100012": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "nat2",
+   "still"
+  ],
+  "dur": 12.0
+ },
+ "9100013": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "magi2",
+   "still"
+  ],
+  "dur": 12.0
+ },
+ "9100014": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "ado",
+   "still"
+  ],
+  "dur": 12.0
  }
 }
