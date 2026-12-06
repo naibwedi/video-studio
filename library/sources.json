@@ -382,5 +382,21 @@
   "license": "Public domain",
   "page": "https://commons.wikimedia.org/wiki/File:Choir,_Ethiopian_Orthodox_Church,_Brisbane.JPG",
   "query": "test"
+ },
+ "9100002": {
+  "kind": "photo",
+  "title": "Ethiopian Orthodox Monk.tif",
+  "author": "Dr. Ondřej Havelka (cestovatel)",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:Ethiopian_Orthodox_Monk.tif",
+  "query": "Ethiopian Orthodox church"
+ },
+ "9100003": {
+  "kind": "photo",
+  "title": "Χριστός Παντοκράτωρ (Άγιος Νικόλαος, Σκοπός) - Pantokrator (Agios Nikolaos, Skopos, Greece).jpg",
+  "author": "Petar Milošević",
+  "license": "CC BY-SA 4.0",
+  "page": "https://commons.wikimedia.org/wiki/File:%CE%A7%CF%81%CE%B9%CF%83%CF%84%CF%8C%CF%82_%CE%A0%CE%B1%CE%BD%CF%84%CE%BF%CE%BA%CF%81%CE%AC%CF%84%CF%89%CF%81_(%CE%86%CE%B3%CE%B9%CE%BF%CF%82_%CE%9D%CE%B9%CE%BA%CF%8C%CE%BB%CE%B1%CE%BF%CF%82,_%CE%A3%CE%BA%CE%BF%CF%80%CF%8C%CF%82)_-_Pantokrator_(Agios_Nikolaos,_Skopos,_Greece).jpg",
+  "query": "christ"
  }
 }

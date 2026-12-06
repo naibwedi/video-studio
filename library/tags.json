@@ -1257,5 +1257,97 @@
    "brisbane"
   ],
   "dur": 12.0
+ },
+ "9100002": {
+  "people": 0,
+  "tags": [
+   "web",
+   "ethiopian",
+   "orthodox",
+   "monk"
+  ],
+  "dur": 12.0
+ },
+ "9100003": {
+  "people": 0,
+  "tags": [
+   "web",
+   "pantokrator",
+   "agios",
+   "nikolaos",
+   "skopos",
+   "greece"
+  ],
+  "dur": 12.0
+ },
+ "9100004": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "beth",
+   "veo"
+  ],
+  "dur": 7.92
+ },
+ "9100005": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "magi",
+   "veo"
+  ],
+  "dur": 7.92
+ },
+ "9100006": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "nat1",
+   "pan"
+  ],
+  "dur": 8.21
+ },
+ "9100007": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "nat2",
+   "pan"
+  ],
+  "dur": 8.0
+ },
+ "9100008": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "magi2",
+   "pan"
+  ],
+  "dur": 9.0
+ },
+ "9100009": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "adoa",
+   "pan"
+  ],
+  "dur": 6.21
+ },
+ "9100010": {
+  "people": 0,
+  "tags": [
+   "mine",
+   "magis",
+   "adob",
+   "pan"
+  ],
+  "dur": 6.0
  }
 }
