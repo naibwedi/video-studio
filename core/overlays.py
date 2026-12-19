@@ -1,7 +1,8 @@
 """Subtitles (.srt/.ass) and the picture overlays: corner logo, title card, end card."""
 import os
+import numpy as np
 from PIL import Image, ImageDraw, ImageFont
-from . import fonts, paths, textstyle
+from . import brand, fonts, paths, textstyle
 
 GOLD = (233, 190, 92, 255)
 CREAM = (245, 235, 208, 255)
@@ -146,3 +147,44 @@ def paths_file(p, ref):
         if os.path.exists(cand):
             return cand
     raise FileNotFoundError(ref)
+
+
+def make_credits(p, W, H, vertical, path, items=None):
+    """Credits bar: a soft navy band at the bottom with each role (gold, italic) above its name (cream).
+    16:9 puts all credits in one row; 9:16 uses two columns."""
+    items = items or brand.credits_cfg(p)["items"]
+    col = p.get("colors") or {}
+    gold = brand.hex_rgb(col.get("gold", "#F0C476"))
+    cream = (250, 242, 222, 255)
+    navy = brand.hex_rgb(col.get("navy", "#060C1E"))
+    per_row = 2 if vertical else len(items)
+    rows = (len(items) + per_row - 1) // per_row
+    row_h = 92 if vertical else 80
+    bottom = H - (230 if vertical else 11)
+    top = bottom - rows * row_h
+    band = np.zeros((H, W, 4), np.uint8)
+    y = np.arange(H)[:, None]
+    a = np.clip((y - (top - 59)) / 150, 0, 1) ** 1.5 * 175
+    if vertical:
+        a = a * np.clip((bottom + 160 - y) / 120, 0, 1)
+    band[..., 0], band[..., 1], band[..., 2] = navy[:3]
+    band[..., 3] = np.broadcast_to(a.astype(np.uint8), (H, W))
+    im = Image.fromarray(band, "RGBA")
+    d = ImageDraw.Draw(im)
+    role_f = font(30 if vertical else 22, serif=True)
+    try:
+        role_f = ImageFont.truetype(os.path.join(paths.FONTS_DIR, "georgiai.ttf"), 30 if vertical else 22)
+    except OSError:
+        pass
+    name_f = font(36 if vertical else 28, serif=True)
+    for k, (r, v) in enumerate(items):
+        row, c = divmod(k, per_row)
+        n = min(per_row, len(items) - row * per_row)
+        x = W * (c + 0.5) / n
+        yc = top + row * row_h + row_h / 2
+        d.text((x, yc - 17), str(r), font=role_f, fill=gold, anchor="mm")
+        d.text((x, yc + 17), str(v), font=name_f, fill=cream, anchor="mm")
+        if c:
+            xs = W * c / n
+            d.line([(xs, yc - 23), (xs, yc + 23)], fill=gold[:3] + (90,), width=1)
+    im.save(path)

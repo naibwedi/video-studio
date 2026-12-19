@@ -4,7 +4,7 @@ import argparse, json, os, shutil, sys
 if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
     sys.stdout.reconfigure(encoding="utf-8")
 
-from core import beats, clipsearch, draft, edits, paths, project, qc, render, smartcrop, stock, teaser, thumb, tools, youtube
+from core import beats, layouts, clipsearch, draft, edits, paths, project, qc, render, smartcrop, stock, teaser, thumb, tools, youtube
 
 paths.load_env()
 
@@ -22,10 +22,22 @@ def cmd_list(a):
 
 def cmd_build(a):
     p = project.load(a.project)
+    lay = layouts.get(p)
+    if lay:   # a whole-video layout (e.g. lyric-panel) renders the video itself
+        for size in sizes_for(p, a.size):
+            out = lay.build(p, size, preview=a.preview, t_from=a.t_from, t_to=a.t_to)
+            if out and not a.no_qc:
+                qc.check_and_report(out, p)
+        return
+    if a.t_from is not None or a.t_to is not None:
+        sys.exit("--from/--to work with layouts only; use --preview for a quick draft of a shot-based video")
     for size in sizes_for(p, a.size):
         for variant in (render.VARIANTS if a.variant == "all" else [a.variant]):
             out = render.build(p, size, variant, preview=a.preview)
-            tools.check(out)
+            if a.no_qc:
+                tools.check(out)
+            else:
+                qc.check_and_report(out, p)
 
 
 def cmd_check(a):
@@ -194,8 +206,9 @@ def cmd_new(a):
     shutil.copy(a.audio, os.path.join(d, audio))
     raw = {"title": a.title or a.name, "audio": audio, "sizes": ["16x9", "9x16"],
            "subtitles": {"lines": [{"text": "first lyric line", "start": 0.0, "end": 5.0}]},
-           "overlays": {"logo": {"image": "library/brand/logo.jpg", "in": 3.0, "out": None},
-                        "title_card": {"text": a.title or a.name, "subtitle": "", "in": 1.0, "out": 6.0}},
+           "intro": True, "credits": True,
+           "overlays": {
+                        "title_card": {"text": a.title or a.name, "subtitle": "", "in": 7.5, "out": 13.0}},
            "shots": [{"at": 0, "clip": "6988904", "start": 2}]}
     json.dump(raw, open(project.json_path(a.name), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"created projects/{a.name}/project.json - edit it, then: python studio.py build {a.name} --preview")
@@ -213,6 +226,9 @@ def main():
     s.add_argument("--variant", choices=["full", "nosubs", "video_only", "all"], default="full",
                    help="full = sound + subtitles; nosubs = sound only; video_only = silent, no subtitles")
     s.add_argument("--preview", action="store_true", help="half size, fast draft")
+    s.add_argument("--no-qc", action="store_true", help="skip the automatic quality check of the finished file")
+    s.add_argument("--from", dest="t_from", type=float, help="layouts only: render just this part, from this second ...")
+    s.add_argument("--to", dest="t_to", type=float, help="... to this second (full quality, for checking a look quickly)")
     s.set_defaults(f=cmd_build)
 
     s = sub.add_parser("check", help="test videos for decode errors")
@@ -295,7 +311,7 @@ def main():
     s.add_argument("--preview", action="store_true")
     s.set_defaults(f=cmd_teaser)
 
-    s = sub.add_parser("qc", help="quality check: lyric timing, shots, black frames, silence, loudness")
+    s = sub.add_parser("qc", help="quality check: project, then every finished video (frames, sync, logo, colour, loudness); writes <video>.qc.html")
     s.add_argument("project")
     s.add_argument("--file", help="video to check (default: exports/<project>/<project>_16x9.mp4)")
     s.set_defaults(f=cmd_qc)

@@ -21,3 +21,9 @@ Edit `credits.json` and run `finish.py` again to change the credits; the scene d
 - The opening and closing title cards have a drawn gold rule and the channel name. The credits bar shows under both cards.
 
 The background was made with Google Flow (Nano Banana 3); the prompt is in `Credits.md`.
+
+## Now built by the studio
+
+This edition is described entirely in `project.json` ("layout": lyric-panel, intro, credits, logo), so `studio build zemenkir-christmas-lyric`
+makes it (`--from 25 --to 60` for a quick part). The frames are pixel-identical to the first release made with `lyric.py` + `finish.py`,
+which are kept here for reference only.

@@ -293,8 +293,7 @@ studio teaser myvideo                                          ~50 s teaser from
   such as `candle`, `chains`, `roots`, `fog`. Give a lyric line its own words with `"keywords": ["chains", "dark"]`.
   Faces are avoided by default (silhouettes and hands are fine); `--people` allows faces. `--seed 2` gives a different pick.
 - **Tag new clips:** `studio tag add 123456 "candle dark warm" --people 0` (0 none, 1 silhouette/hands, 2 face). Search: `studio tag find candle church`.
-- **`qc`** checks the lyric lines (overlaps, too long), shots that are too short, pop-ups past the end, and in the rendered video:
-  black frames, long silences, loudness (YouTube likes about -14 LUFS) and clipping.
+- **`qc`** runs by itself after every build (see "Automatic checks" below); `studio qc myvideo` checks again.
 - **Teaser:** the default cut is the start of the first verse, two spots further in, and the end card. Choose your own with
   `--segments "17-31,70-84,110-122"` or `"teaser": {"segments": [[17, 31], [70, 84]]}` in project.json.
 - **Thumbnails** are made from the silent video (`--variant video_only`) so no subtitles show; `--at 20,60` picks the moments,
@@ -345,3 +344,49 @@ Pick the font of the lyrics in the editor (Lyrics look > Font). Choices: Ebrima 
 In the editor's **Media** panel: the upload arrow adds your own photos or videos (or drop files on the panel); the globe button searches
 Wikimedia Commons for free-to-use photos and videos (no key). Added files get numbers from 9100001 and the tag `mine` or `web`.
 Web files that need a credit (CC BY / CC BY-SA) are listed in `library/sources.json`, and `studio youtube` puts the credit line in the description.
+
+## Brand kit, automatic checks and layouts (v0.12)
+
+### Brand kit (`library/brand/brand.json`)
+
+The channel's logo, intro clip, colours, lyric font and the credits roles live in one file. Every project starts from it,
+so nothing has to be added afterwards. A project overrides any part in its own project.json, or ignores the kit with `"brand": false`.
+
+- **Corner logo:** from the kit (fades in at 6.5 s, stays to the end) unless the project sets its own `overlays.logo`.
+- **Intro:** `"intro": true` plays `library/brand/intro.mp4` (the seb tibeb logo animation, 6.5 s) over the start and fades into the video.
+- **Credits bar:** `"credits": true` uses the kit's roles; usually you set the names per song:
+  `"credits": {"items": [["Singer", "Zemarit ..."], ["Melody & lyrics", "Seb Tibeb production"]]}`. Roles with an empty name are left out.
+  It shows in the instrumental opening and ending, where no lyric is on screen; set your own times with `"show": [[9.5, 29], [430, 452]]`.
+- `studio new` (and New project in the editor) turns the intro and credits bar on for every new song.
+
+### Automatic checks (`studio qc`)
+
+After every `studio build` the finished file is checked and a report is written next to it as `<video>.qc.html`
+(PASS or FAIL, every note, the numbers, and a strip of frames). `--no-qc` skips it. What it checks:
+
+- picture size, frame rate and **frame count** (the video is exactly as long as the song)
+- **sound in sync with the song file** (to the millisecond, at three places) and at the same level; decode errors
+- **the corner logo is really there** (compares the frames with the logo picture)
+- **BT.709 colour tags** (without them some players and YouTube show the colours washed out; builds now always add them)
+- black or frozen picture, long silences, loudness and clipping
+- in the project: letters the lyric font cannot draw, the credits bar covering a lyric line, lyric/shot/overlay timing
+
+If a player has the old video open, the build no longer fails at the very end: the new file is saved as `name-v2.mp4` and the build says so.
+
+### Layouts: a whole-video design instead of shots
+
+`"layout": {"kind": "lyric-panel", ...}` in project.json renders the video from **one painting** with the lyrics in a panel beside it
+(the design of the zemenkir-christmas-lyric edition): a slow 2.5D camera from a depth map, lantern and star light, sky stars, mist,
+gold dust in praise sections, animated gold/cream lyrics, an opening and closing title card, a gold visualizer, then the brand intro,
+grade, glow, navy vignette, credits bar, logo and grain. All settings are described at the top of `core/layouts/lyric_panel.py`;
+`projects/zemenkir-christmas-lyric/project.json` is a full example. The smallest version:
+
+```json
+"layout": {"kind": "lyric-panel", "background": "assets/painting.png", "accent": ["ሃሌ ሉያ"], "subtitle": "ልደት · CHRISTMAS MEZMUR"}
+```
+
+- The depth map is made automatically the first time (Depth Anything V2 Small, CPU, about a minute) and kept in `build/`.
+- Lyrics, timing, title, credits and logo come from the normal project fields, so the editor and Auto-time lyrics work as usual.
+- `studio build <project> --from 25 --to 60` renders just that part at full quality to check a look; `--preview` renders 40 s around the first lyric.
+- The full song takes long (the picture is drawn frame by frame). When only the credits, logo or intro change, the picture is reused and only the finish runs.
+- 16:9 only for now.

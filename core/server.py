@@ -247,8 +247,9 @@ def create_project(name, title, filename, body, template=""):
     open(os.path.join(d, audio), "wb").write(body)
     raw = {"title": title or name, "audio": audio.replace("\\", "/"), "sizes": ["16x9", "9x16"], "theme": [],
            "subtitles": {"lines": [{"text": "first lyric line", "start": 0.0, "end": 5.0}]},
-           "overlays": {"logo": {"image": "library/brand/logo.jpg", "in": 3.0, "out": None},
-                        "title_card": {"text": title or name, "subtitle": "", "in": 1.0, "out": 6.0}, "popups": []},
+           "intro": True, "credits": True,
+           "overlays": {
+                        "title_card": {"text": title or name, "subtitle": "", "in": 7.5, "out": 13.0}, "popups": []},
            "shots": []}
     if template:
         try:

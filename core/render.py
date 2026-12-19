@@ -8,7 +8,7 @@ Change one shot -> only that segment is rendered again.
 import hashlib, json, os, subprocess, time
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
-from . import fonts, fx as fxm, overlays, paths, popup as popmod, textstyle
+from . import brand, fonts, fx as fxm, overlays, paths, popup as popmod, textstyle
 from .project import SIZES
 
 STILL = (".png", ".jpg", ".jpeg", ".webp")
@@ -41,6 +41,34 @@ def vcodec(kind):
     cpu = {"segment": ["-preset", "veryfast", "-crf", "14"], "final": ["-preset", os.environ.get("STUDIO_PRESET", "faster"), "-crf", "19"],
            "preview": ["-preset", "ultrafast", "-crf", "28"]}[kind]
     return ["-c:v", "libx264"] + cpu
+
+
+COLOR_TAGS = ["-colorspace", "bt709", "-color_trc", "bt709", "-color_primaries", "bt709", "-color_range", "tv"]   # so YouTube and players show the colours as graded
+
+
+def publish(part, out):
+    """Move a finished render into place. If a player has the old file open (Windows locks it), keep the old one
+    and save the new one next to it as name-v2.mp4, -v3 ... instead of failing at the very end of a long build."""
+    try:
+        os.replace(part, out)
+        return out
+    except PermissionError:
+        base, ext = os.path.splitext(out)
+        k = 2
+        while os.path.exists(f"{base}-v{k}{ext}"):
+            k += 1
+        alt = f"{base}-v{k}{ext}"
+        os.replace(part, alt)
+        print(f"  note: {os.path.basename(out)} is open in another program, so the new video was saved as {os.path.basename(alt)}")
+        return alt
+
+
+def write_manifest(out, p, W, H, **extra):
+    """What `studio qc` needs to check this file: expected size, frames, source audio, where the logo is."""
+    m = {"project": p["_name"], "width": W, "height": H, "fps": p["fps"], "duration": p["duration"],
+         "frames": round(p["duration"] * p["fps"]), "audio": p["_audio"], "fade_in": p["fade_in"], "fade_out": p["fade_out"]}
+    m.update({k: v for k, v in extra.items() if v is not None})
+    json.dump(m, open(os.path.splitext(out)[0] + ".qc.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
 def run(args):
@@ -166,6 +194,12 @@ def build(p, size_name, variant="full", preview=False):
         return paths.rel(path)
 
     loop = ["-loop", "1", "-t", f"{dur:.3f}", "-i"]
+    intro = brand.intro_cfg(p)
+    if intro:
+        add_input(["-i", paths.rel(intro["clip"])], "intro")
+    credits = brand.credits_cfg(p)
+    if credits:
+        add_input(loop + [png("credits", overlays.make_credits)], "credits")
     if ov.get("logo"):
         add_input(loop + [png("logo", overlays.make_logo)], "logo")
     if ov.get("title_card"):
@@ -220,7 +254,21 @@ def build(p, size_name, variant="full", preview=False):
         fx.append(f"{prev}eq=brightness='{light}':eval=frame[lit]")
         prev = "[lit]"
 
+    if "intro" in idx:     # the brand intro plays over the start and fades into the video
+        L0, fd = float(intro["length"]), float(intro["fade"])
+        fx.append(f"[{idx['intro']}:v]scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x060D26,"
+                  f"setsar=1,fps={fps},format=yuva420p,trim=duration={L0:.3f},fade=t=out:st={L0 - fd:.3f}:d={fd}:alpha=1[intro]")
+        fx.append(f"{prev}[intro]overlay=eof_action=pass:format=auto[introv]")
+        prev = "[introv]"
+
     layers = []
+    if "credits" in idx:
+        wins = credits["show"]
+        fx.append(f"[{idx['credits']}:v]format=rgba,split={len(wins)}" + "".join(f"[cr{k}]" for k in range(len(wins))) if len(wins) > 1
+                  else f"[{idx['credits']}:v]format=rgba[cr0]")
+        for k, (a, b) in enumerate(wins):
+            fx.append(f"[cr{k}]fade=t=in:st={a:.2f}:d=1.5:alpha=1,fade=t=out:st={b - 1.2:.2f}:d=1.2:alpha=1[crw{k}]")
+            layers.append(f"crw{k}")
     if "logo" in idx:
         c = ov["logo"]
         f = f"format=rgba,fade=t=in:st={c['in']}:d=1.0:alpha=1"
@@ -276,8 +324,12 @@ def build(p, size_name, variant="full", preview=False):
     out = output_path(p, size_name, variant, preview)
     enc = vcodec("preview" if preview else "final")
     audio = ["-map", "[aout]", "-c:a", "aac", "-b:a", "256k"] if with_audio else []
+    part = out + ".part.mp4"
     run(inputs + ["-/filter_complex", paths.rel(script), "-map", "[vout]"] + audio +
-        ["-t", f"{dur:.3f}"] + enc + ["-pix_fmt", "yuv420p", "-r", str(fps),
-                                                       "-movflags", "+faststart", paths.rel(out)])
+        ["-t", f"{dur:.3f}"] + enc + ["-pix_fmt", "yuv420p", "-r", str(fps)] + COLOR_TAGS +
+        ["-movflags", "+faststart", paths.rel(part)])
+    out = publish(part, out)
+    write_manifest(out, p, W, H, logo_png=os.path.join(bdir, f"logo_{size_name}.png") if "logo" in idx else None,
+                   logo_in=(ov.get("logo") or {}).get("in"), subs=bool(subs_on), preview=preview)
     print(f"  wrote {paths.rel(out)}  ({time.time() - t0:.0f}s)")
     return out

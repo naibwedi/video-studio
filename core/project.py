@@ -1,6 +1,6 @@
 """Load a project.json, fill in defaults, and resolve things like "L3" (= start of lyric line 3) into seconds."""
 import copy, json, os, re, sys
-from . import paths
+from . import brand, paths
 
 DEFAULTS = {
     "title": "",
@@ -25,6 +25,9 @@ DEFAULTS = {
         "popup_style": "native",
     },
     "fx": {"glow": 0.0, "dust": False, "pulse": 0.0, "flash": []},
+    "intro": False,      # true = the brand intro clip plays over the first seconds (see library/brand/brand.json)
+    "credits": None,     # true or {"items": [[role, name]...], "show": [[a, b]...]} = the credits bar
+    "layout": None,      # e.g. {"kind": "lyric-panel", ...}: a whole-video design rendered by core/layouts (instead of shots)
     "shots": [],
 }
 SIZES = {"16x9": (1920, 1080), "9x16": (1080, 1920)}
@@ -50,13 +53,17 @@ def load(name):
     path = json_path(name)
     if not os.path.exists(path):
         sys.exit(f"No project '{name}'. Expected {path}  (try: python studio.py list)")
-    p = merge(DEFAULTS, json.load(open(path, encoding="utf-8")))
+    raw = json.load(open(path, encoding="utf-8"))
+    base = DEFAULTS if raw.get("brand") is False else merge(DEFAULTS, brand.defaults())
+    p = merge(base, raw)
     p["_name"], p["_dir"] = name, project_dir(name)
     if "audio" not in p:
         sys.exit("project.json needs an \"audio\" file")
     p["_audio"] = resolve_file(p, p["audio"])
     p["duration"] = float(p.get("duration") or audio_seconds(p["_audio"]))
     lines = p["subtitles"]["lines"]
+    if not p["shots"] and (p.get("layout") or {}).get("background"):
+        p["shots"] = [{"at": 0, "clip": p["layout"]["background"], "motion": "static"}]   # so the editor shows the picture
     p["_shots"] = [resolve_shot(p, s, lines) for s in p["shots"]]
     p["_shots"].sort(key=lambda s: s["at"])
     return p

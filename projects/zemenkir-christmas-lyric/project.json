@@ -463,23 +463,19 @@
    "motion": "rise"
   }
  },
- "overlays": {},
+ "overlays": {
+  "logo": {
+   "image": "assets/logo.png",
+   "in": 8.0,
+   "out": null
+  }
+ },
  "shots": [
   {
    "at": 0,
-   "clip": "assets/brandIntro.mp4",
-   "start": 0,
-   "pan": 0.5,
-   "transition": "dissolve",
-   "move": "in"
-  },
-  {
-   "at": 6.5,
    "clip": "assets/bg.png",
    "start": 0,
-   "pan": 0.5,
-   "transition": "dissolve",
-   "motion": "drift"
+   "pan": 0.5
   }
  ],
  "fx": {
@@ -491,5 +487,105 @@
   "name": "seb tibeb ሰብ ጥበብ",
   "handle": "@sebtibeb-tube"
  },
- "theme": []
+ "theme": [],
+ "intro": true,
+ "credits": {
+  "items": [
+   [
+    "Singer",
+    "Zemarit Ariam"
+   ],
+   [
+    "Melody & lyrics",
+    "Seb Tibeb production"
+   ],
+   [
+    "Studio & instruments",
+    "Washint Studio"
+   ],
+   [
+    "Graphics",
+    "Seb Tibeb production"
+   ]
+  ],
+  "show": [
+   [
+    9.5,
+    29.4
+   ],
+   [
+    429.0,
+    452.9
+   ]
+  ]
+ },
+ "layout": {
+  "kind": "lyric-panel",
+  "background": "assets/bg.png",
+  "depth": "assets/depth.png",
+  "font": "bela-bereka",
+  "panel": {
+   "x": 1440,
+   "y": 470,
+   "width": 820
+  },
+  "accent": [
+   "ኦ ዝ መንክር",
+   "እዝስ መንክር"
+  ],
+  "title": "ኦ ዝ መንክር ወዕጹብ",
+  "subtitle": "ልደት · CHRISTMAS MEZMUR",
+  "cards": [
+   [
+    7.2,
+    28.4
+   ],
+   [
+    427.2,
+    452.2
+   ]
+  ],
+  "praise": [
+   [
+    30.14,
+    101.29
+   ],
+   [
+    354.14,
+    425.19
+   ]
+  ],
+  "lights": [
+   {
+    "kind": "lantern",
+    "x": 372,
+    "y": 440
+   },
+   {
+    "kind": "star",
+    "x": 1573,
+    "y": 178
+   }
+  ],
+  "sky_stars": {
+   "count": 75,
+   "x": [
+    0.47,
+    1.0
+   ],
+   "y": [
+    0.0,
+    0.5
+   ]
+  },
+  "mist": {
+   "x": 0.38,
+   "y": 0.5
+  },
+  "visualizer": {
+   "y": 640,
+   "start": 8
+  },
+  "vignette": "assets/vignette.png"
+ }
 }

@@ -14,3 +14,6 @@ ftfy
 regex
 wcwidth
 timm
+# layouts (lyric-panel: depth parallax, the depth map model):
+opencv-python-headless
+transformers

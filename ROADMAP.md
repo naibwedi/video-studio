@@ -1,7 +1,7 @@
 # Roadmap
 
 Done: draft, thumbnails, teaser, quality check, native pop-ups (v0.2); form dashboard (v0.3);
-the timeline editor with live preview (v0.4); **Claude co-editor with an MCP tool server (v0.5)**; exact lyric timing from the singing (v0.6); lyric looks with karaoke, reorder and transitions, beat grid, smart 9:16 crop, search by meaning, versions and autosave, publish-ready export (v0.7).
+the timeline editor with live preview (v0.4); **Claude co-editor with an MCP tool server (v0.5)**; exact lyric timing from the singing (v0.6); lyric looks with karaoke, reorder and transitions, beat grid, smart 9:16 crop, search by meaning, versions and autosave, publish-ready export (v0.7); brand kit, automatic export checks with an HTML report, and whole-video layouts starting with lyric-panel (v0.12).
 
 The editor, in milestones:
 
