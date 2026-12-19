@@ -104,7 +104,9 @@ FILTER = (
     "[g][hl]blend=all_mode=screen:all_opacity=0.32,format=gbrp[glow];"
     "[1:v]scale=1920:1080:flags=bicubic,format=gbrp[fx];"
     "[glow][fx]blend=all_mode=screen,format=gbrp[lit];"
-    "[lit][2:v]overlay=format=gbrp,format=yuv420p,noise=c0s=5:c0f=t+u[look]"
+    "[lit][2:v]overlay=format=gbrp,format=yuv420p,noise=c0s=5:c0f=t+u[pre];"
+    "[4:v]format=rgba,fade=t=in:st=6.5:d=1:alpha=1[lg];"
+    "[pre][lg]overlay=format=auto,format=yuv420p[look]"
 )
 
 if __name__ == '__main__':

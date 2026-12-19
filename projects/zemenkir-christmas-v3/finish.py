@@ -46,6 +46,9 @@ if __name__=='__main__':
   run('-i','build/9100011.jpg','-i','assets/veil.png','-filter_complex',"[0:v]setpts=PTS+269/TB[x];[x][1:v]overlay=0:580,ass=Zemenkir.ass:fontsdir=assets,scale=800:450[v]",'-map','[v]','-frames:v',1,'build/test.jpg')
  else:
   from effects import FILTER
+  import sys as _s; _s.path.insert(0,'../..')
+  from core import overlays, project
+  overlays.make_logo(project.load('zemenkir-christmas-v3'),1920,1080,False,'build/logo.png')
   run('-f','concat','-safe',0,'-i','build/join.txt','-c:v','copy','-an','build/base.mp4')
-  run('-i','build/base.mp4','-i','assets/fx.mp4','-loop',1,'-framerate',24,'-i','assets/vignette.png','-i','audio/song.wav','-filter_complex',FILTER,'-map','[look]','-map','3:a','-frames:v',fr(D),'-c:v','libx264','-threads',8,'-preset','medium','-crf',15,'-pix_fmt','yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:a','aac','-b:a','320k','-movflags','+faststart',clean)
+  run('-i','build/base.mp4','-i','assets/fx.mp4','-loop',1,'-framerate',24,'-i','assets/vignette.png','-i','audio/song.wav','-loop',1,'-framerate',24,'-i','build/logo.png','-filter_complex',FILTER,'-map','[look]','-map','3:a','-frames:v',fr(D),'-c:v','libx264','-threads',8,'-preset','medium','-crf',15,'-pix_fmt','yuv420p','-colorspace','bt709','-color_trc','bt709','-color_primaries','bt709','-c:a','aac','-b:a','320k','-movflags','+faststart',clean)
   run('-i',clean,'-i','assets/veil.png','-filter_complex',vf,'-map','[v]','-map','0:a','-c:v','libx264','-threads',8,'-preset','veryfast','-crf',16,'-pix_fmt','yuv420p','-c:a','copy','-movflags','+faststart',final)
