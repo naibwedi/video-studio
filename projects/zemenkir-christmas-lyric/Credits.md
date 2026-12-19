@@ -3,7 +3,7 @@
 - Singer: Zemarit Ariam
 - Melody & lyrics: Seb Tibeb production
 - Studio & instruments: Washint Studio
-- Graphics and video: Seb Tibeb production (seb tibeb ሰብ ጥበብ)
+- Video editing and graphics: Seb Tibeb production (seb tibeb ሰብ ጥበብ)
 
 The credits are from the channel's earlier release of this mezmur.
 

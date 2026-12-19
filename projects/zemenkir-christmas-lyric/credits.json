@@ -1,9 +1,21 @@
 {
-  "note": "Credits bar shown under the opening and closing title. Taken from the channel's earlier release of this mezmur; edit and run finish.py again to change them (no re-render needed).",
+  "note": "Reference only: the credits now live in project.json (\"credits\"). Change them there and run studio build zemenkir-christmas-lyric.",
   "credits": [
-    ["Singer", "Zemarit Ariam"],
-    ["Melody & lyrics", "Seb Tibeb production"],
-    ["Studio & instruments", "Washint Studio"],
-    ["Graphics", "Seb Tibeb production"]
+    [
+      "Singer",
+      "Zemarit Ariam"
+    ],
+    [
+      "Melody & lyrics",
+      "Seb Tibeb production"
+    ],
+    [
+      "Studio & instruments",
+      "Washint Studio"
+    ],
+    [
+      "Video editing",
+      "Seb Tibeb production"
+    ]
   ]
 }
