@@ -1,0 +1,9 @@
+{
+  "note": "Credits bar shown under the opening and closing title. Taken from the channel's earlier release of this mezmur; edit and run finish.py again to change them (no re-render needed).",
+  "credits": [
+    ["Singer", "Zemarit Ariam"],
+    ["Melody & lyrics", "Seb Tibeb production"],
+    ["Studio & instruments", "Washint Studio"],
+    ["Graphics", "Seb Tibeb production"]
+  ]
+}
