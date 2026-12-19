@@ -34,7 +34,7 @@ from .. import brand, fonts, overlays, paths, project, render
 W, H = 1920, 1080
 SW, SH = 2208, 1242                     # source canvas, 15% larger than the frame
 LATIN = os.path.join(paths.FONTS_DIR, "georgia.ttf")
-VERSION = "1"
+VERSION = "2"   # 2: punctuation the font lacks is swapped for a look-alike it has
 DEFAULTS = {
     "panel": {"x": 1440, "y": 470, "width": 820},
     "accent": [], "praise": [], "lights": [], "sky_stars": None,
@@ -102,6 +102,34 @@ def configure(p):
     PANEL_X, PANEL_Y, MAXW = int(CFG["panel"]["x"]), int(CFG["panel"]["y"]), int(CFG["panel"]["width"])
     FONT = CFG["_font"]
     return CFG
+
+
+# punctuation that many Ge'ez fonts lack, and look-alikes they usually have (Bela Bereka has no ' but has ’)
+LOOKALIKE = {"'": ["\u2019", "\u02bc"], "`": ["\u2018"], '"': ["\u201d"], "\u02bc": ["\u2019"]}
+_CMAPS = {}
+
+
+def font_cmap(path):
+    if path not in _CMAPS:
+        try:
+            from fontTools.ttLib import TTFont
+            _CMAPS[path] = set(TTFont(path, lazy=True).getBestCmap() or {})
+        except Exception:
+            _CMAPS[path] = None
+    return _CMAPS[path]
+
+
+def drawable(text, path=None):
+    """The text with any character the font cannot draw replaced by a look-alike it can (else left as is)."""
+    cm = font_cmap(path or FONT)
+    if not cm:
+        return text
+    out = []
+    for ch in text:
+        if ord(ch) not in cm:
+            ch = next((r for r in LOOKALIKE.get(ch, []) if ord(r) in cm), ch)
+        out.append(ch)
+    return "".join(out)
 
 
 def smooth(x):
@@ -521,7 +549,7 @@ def ethiopic(word):
 def mixed(text, geez_size, latin_size):
     """Words in Ge'ez letters use the lyric font, other words Georgia (sizes chosen so both look the same height)."""
     fe, fl = ImageFont.truetype(FONT, geez_size), ImageFont.truetype(LATIN, latin_size)
-    return [(w, fe if ethiopic(w) else fl) for w in text.split()]
+    return [(drawable(w), fe) if ethiopic(w) else (w, fl) for w in text.split()]
 
 
 class Line:
@@ -557,7 +585,7 @@ class Line:
 
 def load_lines(p):
     acc = [a for a in CFG.get("accent") or [] if a]
-    rows = [(float(l["start"]), float(l["end"]), l["text"].strip(), any(a in l["text"] for a in acc))
+    rows = [(float(l["start"]), float(l["end"]), drawable(l["text"].strip()), any(a in l["text"] for a in acc))
             for l in p["subtitles"]["lines"] if float(l["end"]) > float(l["start"]) and l["text"].strip()]
     rows.sort(key=lambda r: r[0])
     return [Line(s, e, x, a, rows[i + 1][0] if i + 1 < len(rows) else None) for i, (s, e, x, a) in enumerate(rows)]
@@ -568,7 +596,7 @@ class Card:
     def __init__(self, t0, t1):
         self.t0, self.t1 = t0, t1
         ft = ImageFont.truetype(FONT, 132)
-        self.title = Sprite([[(w, ft) for w in CFG["title"].split()]], True, 0.7)
+        self.title = Sprite([[(w, ft) for w in drawable(CFG["title"]).split()]], True, 0.7)
         sub = CFG.get("subtitle") or ""
         self.sub = Sprite([mixed(sub, 46, 40)], False, 0.25) if sub.strip() else None
         chan = (CFG.get("channel") or CHANNEL or "").strip()

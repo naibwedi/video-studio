@@ -80,6 +80,9 @@ def glyph_checks(p):
         return [("INFO", "font check skipped (pip install fonttools)")]
     cmap = TTFont(path, lazy=True).getBestCmap() or {}
     text = "".join(l["text"] for l in p["subtitles"]["lines"]) + ((p.get("layout") or {}).get("title") or "")
+    if p.get("layout"):   # layouts swap punctuation the font lacks for a look-alike it has
+        from .layouts import lyric_panel
+        text = lyric_panel.drawable(text, path)
     missing = sorted({c for c in text if not c.isspace() and ord(c) not in cmap})
     if not missing:
         return []
