@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { api } from "./api";
+import { api, setProject } from "./api";
 import { Beats, Doc, Sel, clamp, fromPayload, toSave } from "./model";
 
 export interface Clip { id: string; tags: string[]; people: number; dur: number | null }
@@ -68,6 +68,7 @@ export const useStore = create<State>((set, get) => ({
     if (get().dirty && !confirm("You have unsaved changes. Discard them?")) return;
     try {
       const d = await api<any>("/api/project/" + name);
+      setProject(name);
       const doc = fromPayload(d);
       const vw = Math.max(600, window.innerWidth - 220);
       set({ name, doc, saved: doc, notes: d.notes || [], dirty: false, hist: [], fut: [], tx: null, sel: null, t: 0, seekId: get().seekId + 1, playing: false,

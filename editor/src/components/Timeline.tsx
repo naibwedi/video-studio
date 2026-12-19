@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Activity, Captions, Film, Layers, Magnet, Maximize2, MousePointer2, Music, Scissors, Stamp, ZoomIn, ZoomOut } from "lucide-react";
-import { isLibraryClip, stripUrl } from "../api";
+import { stripUrl } from "../api";
 import { Doc, clamp, fmtShort, moveCut, moveShot, snapCutsToBeats, splitOnBars, patchLine, patchPopup, patchShot, patchStyle, round2, shotEnd, shotIndexAt, splitAt } from "../model";
 import { useStore } from "../store";
 
@@ -227,7 +227,7 @@ export function Timeline() {
                 const end = shotEnd(doc, i), w = (end - s.at) * ppx, on = sel?.kind === "shot" && sel.id === s.id;
                 return (
                   <div key={s.id} className={"clip v" + (on ? " sel" : "") + (dropIdx === i ? " drop" : "")}
-                    style={{ left: s.at * ppx, width: Math.max(4, w), backgroundImage: isLibraryClip(s.clip) ? `url(${stripUrl(s.clip)})` : undefined }}
+                    style={{ left: s.at * ppx, width: Math.max(4, w), backgroundImage: `url(${stripUrl(s.clip)})` }}
                     onPointerDown={e => { if (e.button !== 0) return; if (tool === "razor") { e.stopPropagation(); commit(d => splitAt(d, tAt(e.clientX))); return; } e.stopPropagation(); setSel({ kind: "shot", id: s.id });
                       drag(e, dx => {                                         // drag a shot sideways to reorder (each shot keeps its length)
                         const tx = useStore.getState().tx!, i0 = tx.shots.findIndex(x => x.id === s.id);

@@ -10,8 +10,14 @@ export async function api<T = any>(path: string, body?: unknown): Promise<T> {
   return j as T;
 }
 
-export const thumbUrl = (id: string) => `/api/thumb/${id}`;
-export const stripUrl = (id: string) => `/api/strip/${id}`;
-export const clipUrl = (id: string) => `/api/clip/${id}`;
-export const audioUrl = (name: string) => `/audio/${name}`;
 export const isLibraryClip = (id: string) => /^(pb)?\d+$/.test(id);
+
+// Clips given as a file path in project.json are served from the open project's folder.
+let PROJECT = "";
+export const setProject = (name: string) => { PROJECT = name; };
+const projectUrl = (kind: string, id: string) => `/api/p${kind}/${PROJECT}/${id.split("/").map(encodeURIComponent).join("/")}`;
+
+export const thumbUrl = (id: string) => isLibraryClip(id) ? `/api/thumb/${id}` : projectUrl("thumb", id);
+export const stripUrl = (id: string) => isLibraryClip(id) ? `/api/strip/${id}` : projectUrl("strip", id);
+export const clipUrl = (id: string) => isLibraryClip(id) ? `/api/clip/${id}` : projectUrl("clip", id);
+export const audioUrl = (name: string) => `/audio/${name}`;

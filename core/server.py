@@ -183,15 +183,54 @@ def strip_for(cid):
     src = paths.stock_path(cid)
     if not os.path.exists(src):
         return None
-    out = os.path.join(paths.CACHE, "strips", f"{cid}.jpg")
+    return _strip(src, os.path.join(paths.CACHE, "strips", f"{cid}.jpg"))
+
+
+IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def project_clip(name, rel):
+    """A clip given as a path in project.json (relative to the project folder or the studio root), kept inside the studio."""
+    if not valid_name(name):
+        return None
+    root = os.path.realpath(paths.ROOT)
+    for base in (project.project_dir(name), paths.ROOT):
+        src = os.path.realpath(os.path.join(base, rel))
+        if src.startswith(root + os.sep) and os.path.isfile(src):
+            return src
+    return None
+
+
+def _pkey(name, rel, src):
+    return re.sub(r"[^\w.-]", "_", f"{name}_{rel}_{int(os.path.getmtime(src))}")
+
+
+def pthumb_for(name, rel):
+    src = project_clip(name, rel)
+    if not src:
+        return None
+    if src.lower().endswith(IMAGE_EXT):
+        return src
+    return _frame(src, os.path.join(paths.CACHE, "thumbs", "p_" + _pkey(name, rel, src) + ".jpg"), 1.5, 320)
+
+
+def pstrip_for(name, rel):
+    src = project_clip(name, rel)
+    return _strip(src, os.path.join(paths.CACHE, "strips", "p_" + _pkey(name, rel, src) + ".jpg")) if src else None
+
+
+def _strip(src, out):
     lock = _LOCKS.setdefault(out, threading.Lock())
     with lock:
         if not os.path.exists(out):
             os.makedirs(os.path.dirname(out), exist_ok=True)
-            from . import stock
-            dur = max(1.0, stock.duration_of(src))
-            subprocess.run([paths.ffmpeg(), "-y", "-loglevel", "error", "-i", src, "-vf",
-                            f"fps={8 / dur:.4f},scale=96:54:force_original_aspect_ratio=increase,crop=96:54,tile=8x1", "-frames:v", "1", "-q:v", "6", out], cwd=paths.ROOT)
+            cells = "scale=96:54:force_original_aspect_ratio=increase,crop=96:54"
+            if src.lower().endswith(IMAGE_EXT):
+                vf = cells + ",loop=loop=7:size=1:start=0,tile=8x1"
+            else:
+                from . import stock
+                vf = f"fps={8 / max(1.0, stock.duration_of(src)):.4f}," + cells + ",tile=8x1"
+            subprocess.run([paths.ffmpeg(), "-y", "-loglevel", "error", "-i", src, "-vf", vf, "-frames:v", "1", "-q:v", "6", out], cwd=paths.ROOT)
     return out if os.path.exists(out) else None
 
 
@@ -333,6 +372,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.wfile.write(body)
             if m := re.fullmatch(r"/ui/(vendor/)?([\w.\-]+\.(?:js|css|svg|png))", path):
                 return self.send_file(os.path.join(UI_DIR, (m[1] or "").rstrip("/"), m[2]))
+            if m := re.fullmatch(r"/api/p(clip|thumb|strip)/([\w-]+)/(.+)", path):
+                fn = {"clip": project_clip, "thumb": pthumb_for, "strip": pstrip_for}[m[1]]
+                return self.send_file(fn(m[2], urllib.parse.unquote(m[3])))
             if m := re.fullmatch(r"/api/clip/((?:pb)?\d+)", path):
                 return self.send_file(paths.stock_path(m[1]))
             if path == "/api/doctor":

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AlertTriangle, ArrowLeft, ArrowRight, ClipboardPaste, Crop, Plus, SlidersHorizontal, Trash2, Wand2 } from "lucide-react";
-import { thumbUrl, isLibraryClip } from "../api";
+import { thumbUrl } from "../api";
 import { DEFAULT_FX, FONTS, LOOKS, LYRIC_MOTIONS, MOVES, SUB_PRESETS, SubStyle, TRANSITIONS, Line, deleteShot, fmtShort, moveShot, patchLine, patchPopup, patchShot, patchStyle, round2, shotEnd, uid } from "../model";
 import { api } from "../api";
 import { useStore } from "../store";
@@ -142,7 +142,7 @@ function ShotPanel({ id }: { id: string }) {
   return (
     <div>
       <div className="sect">Shot {i + 1} of {doc.shots.length}</div>
-      {isLibraryClip(s.clip) && <img className="thumbBig" src={thumbUrl(s.clip)} alt="" />}
+      <img className="thumbBig" src={thumbUrl(s.clip)} alt="" />
       <div className="row" style={{ marginBottom: 6 }}><b className="mono">#{s.clip}</b><span className="dim mono">{fmtShort(s.at)} → {fmtShort(end)} · {(end - s.at).toFixed(1)}s</span></div>
       <div>{(clip?.tags ?? []).map(t => <span key={t} className="tag">{t}</span>)}</div>
       <div className="sect">Clip</div>
