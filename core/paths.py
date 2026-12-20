@@ -3,6 +3,7 @@ import os, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROJECTS = os.environ.get("STUDIO_PROJECTS") or os.path.join(ROOT, "projects")
+ARCHIVE = os.environ.get("STUDIO_ARCHIVE") or os.path.join(ROOT, "archive")      # projects put away: kept, but not listed
 LIBRARY = os.path.join(ROOT, "library")
 STOCK = os.environ.get("STUDIO_STOCK") or os.path.join(LIBRARY, "stock")
 EXPORTS = os.path.join(ROOT, "exports")

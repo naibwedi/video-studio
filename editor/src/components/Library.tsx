@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AlertTriangle, Clock, Film, FolderOpen, History, LayoutTemplate, Plus, RotateCcw } from "lucide-react";
+import { AlertTriangle, Archive, ArchiveRestore, Clock, Film, FolderOpen, History, LayoutTemplate, Plus, RotateCcw } from "lucide-react";
 import { api, thumbUrl } from "../api";
 import { fmtShort } from "../model";
 import { useStore } from "../store";
@@ -11,7 +11,27 @@ interface Card { name: string; title: string; duration: number; shots: number; l
 export function Home({ onNew }: { onNew: () => void }) {
   const [cards, setCards] = useState<Card[] | null>(null);
   const current = useStore(s => s.name);
-  useEffect(() => { api<Card[]>("/api/projects").then(setCards).catch(() => setCards([])); }, []);
+  const [archived, setArchived] = useState<{ name: string; title: string }[]>([]), [showArch, setShowArch] = useState(false);
+  const refresh = async () => {
+    const list = await api<Card[]>("/api/projects").catch(() => [] as Card[]);
+    setCards(list); useStore.setState({ projects: list as any });
+    setArchived(await api<{ name: string; title: string }[]>("/api/archived").catch(() => []));
+    return list;
+  };
+  useEffect(() => { void refresh(); }, []);
+  const archive = async (c: Card) => {
+    if (!confirm(`Put away "${c.title || c.name}"?\n\nIt moves to the archive folder and leaves this list. Nothing is deleted, and you can bring it back below.`)) return;
+    try {
+      await api("/api/archive", { project: c.name });
+      const list = await refresh();
+      if (c.name === current && list.length) await useStore.getState().load(list[0].name);
+      useStore.getState().toast(`Archived ${c.title || c.name}`, "ok");
+    } catch (e: any) { useStore.getState().toast(e.message, "bad"); }
+  };
+  const restore = async (n: string) => {
+    try { const r = await api<{ restored: string }>("/api/unarchive", { name: n }); await refresh(); useStore.getState().toast(`Restored ${r.restored}`, "ok"); }
+    catch (e: any) { useStore.getState().toast(e.message, "bad"); }
+  };
   const close = () => useStore.getState().setHome(false);
   const open = async (name: string) => { if (name !== current) await useStore.getState().load(name); close(); };
   const ago = (t: number) => { const d = (Date.now() / 1000 - t) / 86400; return d < 1 ? "today" : d < 2 ? "yesterday" : `${Math.floor(d)} days ago`; };
@@ -26,7 +46,8 @@ export function Home({ onNew }: { onNew: () => void }) {
         {!cards ? <div className="dim">Loading…</div> : (
           <div className="cards">
             {cards.map(c => (
-              <button key={c.name} className={"vcard" + (c.name === current ? " cur" : "")} onClick={() => void open(c.name)}>
+              <div key={c.name} className="vwrap">
+              <button className={"vcard" + (c.name === current ? " cur" : "")} onClick={() => void open(c.name)}>
                 <div className="cover">{c.cover ? <img src={thumbUrl(c.cover)} alt="" /> : <Film size={28} />}</div>
                 <div className="meta">
                   <b className="t">{c.title || c.name}</b>
@@ -38,6 +59,19 @@ export function Home({ onNew }: { onNew: () => void }) {
                   </span>
                 </div>
               </button>
+              <button className="ico ghost varch" title="Archive: hide this video from the list (nothing is deleted)" onClick={() => void archive(c)}><Archive size={13} /></button>
+              </div>
+            ))}
+          </div>
+        )}
+        {archived.length > 0 && (
+          <div style={{ marginTop: 18 }}>
+            <button className="ghost" onClick={() => setShowArch(!showArch)}><Archive size={14} /> Archived ({archived.length}) {showArch ? "▾" : "▸"}</button>
+            {showArch && archived.map(a => (
+              <div key={a.name} className="row" style={{ padding: "4px 8px" }}>
+                <span className="grow">{a.title} <span className="dim mono">({a.name})</span></span>
+                <button className="ghost" onClick={() => void restore(a.name)}><ArchiveRestore size={13} /> Bring back</button>
+              </div>
             ))}
           </div>
         )}

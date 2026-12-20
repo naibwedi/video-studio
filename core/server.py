@@ -347,6 +347,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(beats.analyse(m[1]))
             if m := re.fullmatch(r"/api/versions/([\w-]+)", path):
                 return self.send_json(versions.listing(m[1]))
+            if path == "/api/archived":
+                return self.send_json(project.archived())
             if path == "/api/templates":
                 return self.send_json(versions.template_names())
             if path == "/api/online/search":
@@ -451,6 +453,14 @@ class Handler(BaseHTTPRequestHandler):
                 if r["isError"]:
                     return self.send_json({"error": text}, 400)
                 return self.send_json({"text": text})
+            if path in ("/api/archive", "/api/unarchive"):
+                d = self.body_json()
+                if path == "/api/archive":
+                    if d.get("project") not in project_names():
+                        return self.send_json({"error": "unknown project"}, 400)
+                    project.archive(d["project"])
+                    return self.send_json({"archived": d["project"]})
+                return self.send_json({"restored": project.unarchive(str(d.get("name", "")))})
             if path == "/api/templates":
                 d = self.body_json()
                 if d.get("project") not in project_names():

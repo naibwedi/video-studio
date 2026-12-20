@@ -128,7 +128,7 @@ def cmd_export(a):
 
 
 def cmd_youtube(a):
-    path, text = youtube.make(a.project)
+    path, text = youtube.make(a.project, a.at)
     print(text)
     print("saved ->", paths.rel(path))
 
@@ -191,6 +191,16 @@ def cmd_align(a):
         o, n = l["old"], l["new"]
         print(f"{i:2d}  was {o[0]:6.2f}-{o[1]:6.2f}   now {n[0]:6.2f}-{n[1]:6.2f}   {l['text'][:40]}")
     print("(dry run, nothing written)" if a.dry else "written to the project")
+
+
+def cmd_archive(a):
+    if a.restore:
+        print("restored ->", project.unarchive(a.project))
+    elif a.project:
+        print("archived ->", paths.rel(project.archive(a.project)))
+    else:
+        for x in project.archived():
+            print(f"{x['name']:40s} {x['title']}")
 
 
 def cmd_doctor(a):
@@ -329,19 +339,28 @@ def main():
     s.add_argument("--project")
     s.set_defaults(f=cmd_mcp_config)
 
+    s = sub.add_parser("youtube", help="YouTube upload pack: title, description with chapters and credits, tags, the .srt and a thumbnail")
+    s.add_argument("project")
+    s.add_argument("--at", type=float, help="second of the finished video to use for the thumbnail")
+    s.set_defaults(f=cmd_youtube)
+
     s = sub.add_parser("align", help="time the lyric lines from the singing (separates the voice with demucs; first run downloads a model)")
     s.add_argument("project")
     s.add_argument("--dry", action="store_true", help="show the new times without writing them")
     s.set_defaults(f=cmd_align)
 
     for nm, fn, hp in (("export", cmd_export, "build everything for a video: both sizes, CapCut set, thumbnails, YouTube text"),
-                       ("youtube", cmd_youtube, "write the YouTube title, description and tags"),
                        ("beats", cmd_beats, "find the tempo and beats of the song"),
                        ("crop", cmd_crop, "set the 9:16 crop of every shot to follow what stands out")):
         sub.add_parser(nm, help=hp).add_argument("project")
         sub.choices[nm].set_defaults(f=fn)
     sub.choices["export"].add_argument("--size", choices=["16x9", "9x16"], help="export only this size (default: both)")
     sub.add_parser("index", help="index the footage library for search by meaning (first run downloads a model)").set_defaults(f=cmd_index)
+
+    s = sub.add_parser("archive", help="put a project away (moved to archive/, nothing deleted); --restore brings it back; no name lists them")
+    s.add_argument("project", nargs="?")
+    s.add_argument("--restore", action="store_true")
+    s.set_defaults(f=cmd_archive)
 
     sub.add_parser("doctor", help="check the setup").set_defaults(f=cmd_doctor)
 

@@ -43,9 +43,9 @@ def make(p, t, text, sub, out, video):
     d.text((60, 700 - size - (78 if sub else 30)), text, font=f, fill=GOLD + (255,), stroke_width=6, stroke_fill=(0, 0, 0, 255))
     if sub:
         d.text((66, 700 - 62), sub, font=overlays.font(44), fill=(245, 235, 208, 255), stroke_width=3, stroke_fill=(0, 0, 0, 255))
-    logo = overlays.round_logo(overlays.paths_file(p, p["overlays"]["logo"]["image"]), 130)
+    logo = overlays.logo_image(overlays.paths_file(p, p["overlays"]["logo"]["image"]), 130)
     im = im.convert("RGBA")
-    im.alpha_composite(logo, (1280 - 130 - 36, 36))
+    im.alpha_composite(logo, (1280 - logo.width - 36, 36))
     im.convert("RGB").save(out, quality=94)
     return out
 

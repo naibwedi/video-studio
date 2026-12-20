@@ -14,3 +14,6 @@ projects/*/project.json.bak
 editor/node_modules/
 editor/dist/
 projects/*/versions/
+
+# projects put away with `studio archive` (kept on disk, not in git)
+archive/

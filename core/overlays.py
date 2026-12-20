@@ -188,3 +188,12 @@ def make_credits(p, W, H, vertical, path, items=None):
             xs = W * c / n
             d.line([(xs, yc - 23), (xs, yc + 23)], fill=gold[:3] + (90,), width=1)
     im.save(path)
+
+
+def logo_image(src, size):
+    """The logo at a height of size px: a picture with real transparency as it is, anything else cut round."""
+    im = Image.open(src)
+    if im.mode in ("RGBA", "LA", "P") and im.convert("RGBA").getchannel("A").getextrema()[0] < 250:
+        im = im.convert("RGBA")
+        return im.resize((max(1, round(im.width * size / im.height)), size), Image.LANCZOS)
+    return round_logo(src, size)

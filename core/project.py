@@ -121,3 +121,47 @@ def audio_seconds(path):
     r = subprocess.run([paths.ffmpeg(), "-hide_banner", "-i", path], capture_output=True, text=True)
     m = _re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr)
     return int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3])
+
+
+# ---------------------------------------------------------------- archive (put a project away without deleting it)
+def _free(base, name):
+    dest, k = os.path.join(base, name), 2
+    while os.path.exists(dest):
+        dest, k = os.path.join(base, f"{name}-{k}"), k + 1
+    return dest
+
+
+def archive(name):
+    """Move projects/<name> to archive/<name>. Its exports stay where they are. Returns the new folder."""
+    src = os.path.join(paths.PROJECTS, name)
+    if not re.fullmatch(r"[\w-]+", name or "") or not os.path.exists(os.path.join(src, "project.json")):
+        raise SystemExit(f"No project '{name}'")
+    os.makedirs(paths.ARCHIVE, exist_ok=True)
+    dest = _free(paths.ARCHIVE, name)
+    os.rename(src, dest)
+    return dest
+
+
+def unarchive(name):
+    """Bring archive/<name> back into projects/ (as <name>-2 if that name is taken). Returns the project name."""
+    src = os.path.join(paths.ARCHIVE, name)
+    if not re.fullmatch(r"[\w-]+", name or "") or not os.path.exists(os.path.join(src, "project.json")):
+        raise SystemExit(f"No archived project '{name}'")
+    dest = _free(paths.PROJECTS, name)
+    os.rename(src, dest)
+    return os.path.basename(dest)
+
+
+def archived():
+    """[{name, title}] of archived projects."""
+    out = []
+    if os.path.isdir(paths.ARCHIVE):
+        for n in sorted(os.listdir(paths.ARCHIVE)):
+            f = os.path.join(paths.ARCHIVE, n, "project.json")
+            if os.path.exists(f):
+                try:
+                    title = json.load(open(f, encoding="utf-8")).get("title") or n
+                except ValueError:
+                    title = n
+                out.append({"name": n, "title": title})
+    return out

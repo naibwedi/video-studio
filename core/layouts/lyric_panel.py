@@ -695,13 +695,7 @@ def make_vignette(path, navy):
 
 def make_logo(p, path, size=118):
     """Corner logo, top right. A picture with real transparency is used as it is, anything else is cut round."""
-    src = project.resolve_file(p, p["overlays"]["logo"]["image"])
-    im = Image.open(src)
-    if im.mode in ("RGBA", "LA", "P") and im.convert("RGBA").getchannel("A").getextrema()[0] < 250:
-        im = im.convert("RGBA")
-        im = im.resize((max(1, round(im.width * size / im.height)), size), Image.LANCZOS)
-    else:
-        im = overlays.round_logo(src, size)
+    im = overlays.logo_image(project.resolve_file(p, p["overlays"]["logo"]["image"]), size)
     la = np.array(im)
     la[..., 3] = (la[..., 3] * 0.88).astype(np.uint8)
     lg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
