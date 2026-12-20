@@ -202,7 +202,8 @@ def check_file(path, p=None, quiet=False):
                 notes.append(("WARN", f"at {r['at']}s the sound is {r['level_db']:+.1f} dB louder/quieter than the song file"))
     if m.get("logo_png") and os.path.exists(m["logo_png"]):
         t0 = float(m.get("logo_in") or 0) + 3
-        times = [t for t in (t0, (t0 + dur) / 2, dur - fade_out - 8) if 0 <= t0 <= t < dur - fade_out] or [max(0.5, dur / 2)]
+        end = min(dur - fade_out, float(m["logo_out"]) if m.get("logo_out") else dur)     # the logo may leave before the end
+        times = [t for t in (t0, (t0 + end) / 2, end - 8) if 0 <= t0 <= t < end] or [max(0.5, min(end, dur) / 2)]
         sc = logo_visible(path, m["logo_png"], times)
         info["logo_scores"] = sc
         if sc and max(sc) < 0.35:

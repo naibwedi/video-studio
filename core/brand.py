@@ -31,7 +31,38 @@ def defaults(b=None):
         out["brand_font"] = b["fonts"]["lyrics"]
     if b.get("colors"):
         out["colors"] = b["colors"]
+    lk = b.get("look") or {}
+    if lk.get("grade"):
+        out["grade"] = lk["grade"]
+    if lk.get("highlight_glow"):
+        out["look"] = {"highlight_glow": lk["highlight_glow"]}
     return out
+
+
+def navy(p):
+    return hex_rgb((p.get("colors") or {}).get("navy", "#060D26"))
+
+
+def make_vignette(W, H, rgb, path):
+    """Edge vignette in a colour (the brand navy), as a transparent PNG laid over the picture."""
+    import numpy as np
+    from PIL import Image
+    y, x = np.mgrid[0:H, 0:W].astype("f")
+    d = np.sqrt(((x - W / 2) / (W / 2)) ** 2 + ((y - H * 0.4815) / (H * 0.5556)) ** 2)
+    t = np.clip((d - 0.52) / 0.78, 0, 1)
+    a = (t * t * (3 - 2 * t)) * 0.66
+    rgba = np.zeros((H, W, 4), "u1")
+    rgba[..., :3] = rgb[:3]
+    rgba[..., 3] = (a * 255).astype("u1")
+    Image.fromarray(rgba, "RGBA").save(path)
+    return path
+
+
+def highlight_glow(src, dst, amount, tag="hg"):
+    """ffmpeg filter text: a soft glow on the brightest parts (screen-blended), from label src to label dst."""
+    lut = "'if(gt(val,208),(val-208)*4,0)'"
+    return (f"{src}format=gbrp,split[{tag}a][{tag}b];[{tag}b]lutrgb=r={lut}:g={lut}:b={lut},gblur=sigma=22,format=gbrp[{tag}c];"
+            f"[{tag}a][{tag}c]blend=all_mode=screen:all_opacity={float(amount):.2f},format=yuv420p{dst}")
 
 
 def hex_rgb(h, alpha=255):

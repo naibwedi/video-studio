@@ -79,7 +79,7 @@ def grade_filter(g):
     parts = [f"eq=contrast={g['contrast']}:saturation={g['saturation']}:brightness={g['brightness']}"]
     if g.get("colorbalance"):
         parts.append("colorbalance=" + g["colorbalance"])
-    if g.get("vignette"):
+    if g.get("vignette") and g.get("vignette") != "navy":     # "navy" = the brand vignette, laid over the whole video in build()
         parts.append("vignette=PI/5")
     if g.get("grain"):
         parts.append(f"noise=alls={g['grain']}:allf=t")
@@ -254,6 +254,16 @@ def build(p, size_name, variant="full", preview=False):
         fx.append(f"{prev}eq=brightness='{light}':eval=frame[lit]")
         prev = "[lit]"
 
+    hg = float((p.get("look") or {}).get("highlight_glow") or 0)
+    if hg > 0:
+        fx.append(brand.highlight_glow(prev, "[hgo]", hg))
+        prev = "[hgo]"
+    if p["grade"].get("vignette") == "navy":
+        vpath = brand.make_vignette(W, H, brand.navy(p), os.path.join(bdir, f"vignette_{size_name}.png"))
+        add_input(loop + [paths.rel(vpath)], "vig")
+        fx.append(f"{prev}[{idx['vig']}:v]overlay=format=auto[vgo]")
+        prev = "[vgo]"
+
     if "intro" in idx:     # the brand intro plays over the start and fades into the video
         L0, fd = float(intro["length"]), float(intro["fade"])
         fx.append(f"[{idx['intro']}:v]scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color=0x060D26,"
@@ -330,6 +340,6 @@ def build(p, size_name, variant="full", preview=False):
         ["-movflags", "+faststart", paths.rel(part)])
     out = publish(part, out)
     write_manifest(out, p, W, H, logo_png=os.path.join(bdir, f"logo_{size_name}.png") if "logo" in idx else None,
-                   logo_in=(ov.get("logo") or {}).get("in"), subs=bool(subs_on), preview=preview)
+                   logo_in=(ov.get("logo") or {}).get("in"), logo_out=(ov.get("logo") or {}).get("out"), subs=bool(subs_on), preview=preview)
     print(f"  wrote {paths.rel(out)}  ({time.time() - t0:.0f}s)")
     return out

@@ -1,14 +1,57 @@
 {
  "note": "The channel's brand kit. Every project starts from these values; a project.json can override any of them, or turn the kit off with \"brand\": false.",
- "channel": {"name": "seb tibeb ሰብ ጥበብ", "handle": "@sebtibeb-tube"},
- "logo": {"image": "library/brand/logo.jpg", "in": 6.5, "out": null, "fade_out": 0.8},
- "intro": {"clip": "library/brand/intro.mp4", "length": 6.5, "fade": 0.9},
- "colors": {"gold": "#E9BE5C", "cream": "#F5EBD0", "navy": "#060D26"},
- "fonts": {"lyrics": "bela-bereka", "titles": "bela-bereka"},
+ "channel": {
+  "name": "seb tibeb ሰብ ጥበብ",
+  "handle": "@sebtibeb-tube"
+ },
+ "logo": {
+  "image": "library/brand/logo.jpg",
+  "in": 6.5,
+  "out": null,
+  "fade_out": 0.8
+ },
+ "intro": {
+  "clip": "library/brand/intro.mp4",
+  "length": 6.5,
+  "fade": 0.9
+ },
+ "colors": {
+  "gold": "#E9BE5C",
+  "cream": "#F5EBD0",
+  "navy": "#060D26"
+ },
+ "fonts": {
+  "lyrics": "bela-bereka",
+  "titles": "bela-bereka"
+ },
  "credits": [
-  ["Singer", ""],
-  ["Melody & lyrics", "Seb Tibeb production"],
-  ["Studio & instruments", ""],
-  ["Video editing", "Seb Tibeb production"]
- ]
+  [
+   "Singer",
+   ""
+  ],
+  [
+   "Melody & lyrics",
+   "Seb Tibeb production"
+  ],
+  [
+   "Studio & instruments",
+   ""
+  ],
+  [
+   "Video editing",
+   "Seb Tibeb production"
+  ]
+ ],
+ "look": {
+  "note": "The channel look for every video: warm highlights and blue shadows, a soft glow on bright parts, a navy edge vignette and fine grain. A project can change any part under \"grade\" / \"look\".",
+  "grade": {
+   "contrast": 1.04,
+   "saturation": 1.0,
+   "brightness": -0.01,
+   "colorbalance": "rs=-0.03:gs=-0.005:bs=0.05:rm=0.01:bm=-0.005:rh=0.045:gh=0.02:bh=-0.035",
+   "vignette": "navy",
+   "grain": 4
+  },
+  "highlight_glow": 0.28
+ }
 }
