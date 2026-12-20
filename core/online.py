@@ -57,11 +57,27 @@ def search(query, kind="photo", limit=24):
     return out
 
 
+STD_WIDTHS = (3840, 1920, 1280, 960, 500)   # the only thumbnail sizes Wikimedia serves without blocking
+
+
+def _fair_url(url, width):
+    """Wikimedia throttles the full-size originals; a standard-size thumbnail of the picture is served freely."""
+    m = re.match(r"https://upload\.wikimedia\.org/wikipedia/commons/(?!thumb/)(\w/\w\w)/([^/?]+)", url)
+    if not m:
+        return url
+    ext = os.path.splitext(m[2])[1].lower()
+    w = next((x for x in STD_WIDTHS if x <= (width or 1280)), 500)
+    name = m[2] + ("" if ext in (".jpg", ".jpeg", ".png") else ".jpg")
+    return f"https://upload.wikimedia.org/wikipedia/commons/thumb/{m[1]}/{m[2]}/{w}px-{name}"
+
+
 def import_item(item, query=""):
     """Download one search result into the library. Returns {"id", "kind", "dur"}."""
     url, title = str(item.get("url", "")), str(item.get("title", "media"))
     if not re.match(r"https://(upload|thumb)\.wikimedia\.org/", url):
         raise ValueError("Only Wikimedia Commons files can be added from here.")
+    if item.get("kind") != "video":
+        url = _fair_url(url, item.get("w"))
     ext = os.path.splitext(urllib.parse.urlparse(url).path)[1].lower() or ".jpg"
     d = tempfile.mkdtemp(prefix="vs-dl-")
     src = os.path.join(d, "file" + ext)
