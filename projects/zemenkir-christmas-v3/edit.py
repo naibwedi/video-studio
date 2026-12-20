@@ -82,7 +82,7 @@ def file(k):
 def stamp(t):
  ms=round(t*1000);return f'00:{ms//60000:02}:{ms//1000%60:02},{ms%1000:03}'
 if __name__=='__main__':
- p=json.loads(Path('../zemenkir-magi/project.json').read_text(encoding='utf8'))
+ p=json.loads(Path('template-magi.json').read_text(encoding='utf8'))
  p['audio']='audio/song.wav';p['title']='ኦ ዝ መንክር ወዕጹብ · ልደት v3';p['subtitles']['lines']=lines
  p['shots']=[dict(at=t,clip=str(k) if type(k)==int and k!=10620112 else file(k),start=ss[0] if ss else 0,pan=.5,transition='dissolve',move='out' if i%2 else 'in') for i,(t,k,*ss) in enumerate(shots)]
  Path('project.json').write_text(json.dumps(p,ensure_ascii=False,indent=2),encoding='utf8')

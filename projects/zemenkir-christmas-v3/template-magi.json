@@ -1,0 +1,151 @@
+{
+  "title": "ኦ ዝ መንክር ወዕጹብ",
+  "audio": "audio/magi.wav",
+  "sizes": [
+    "16x9"
+  ],
+  "subtitles": {
+    "lines": [
+      {
+        "text": "እንታይ ኮን ሪኢኹም ሰብ ርሑቅ ሰብ ጥበብ",
+        "start": 0,
+        "end": 4.56
+      },
+      {
+        "text": "እንታይ'ከ ኢልኩም እቲ ድሙቅ ኮኾብ",
+        "start": 4.56,
+        "end": 9.78
+      },
+      {
+        "text": "መን'ኮን ደረኸኩም ንዑኡ ንምስዓብ",
+        "start": 9.78,
+        "end": 14.96
+      },
+      {
+        "text": "ንንጉስ ቤተልሄም ኣምሃ ንምቅራብ",
+        "start": 14.96,
+        "end": 19.73
+      },
+      {
+        "text": "ኦ ዝ መንክር ወእጹብ",
+        "start": 19.73,
+        "end": 23.82
+      },
+      {
+        "text": "ኦ ዝ መንክር ወእጹብ",
+        "start": 23.82,
+        "end": 27.88
+      },
+      {
+        "text": "እዝስ መንክር እዩ ዕጹብ",
+        "start": 27.88,
+        "end": 32.1
+      },
+      {
+        "text": "እዝስ መንክር እዩ ዕጹብ",
+        "start": 32.1,
+        "end": 35.97
+      }
+    ],
+    "style": {
+      "preset": "custom",
+      "color": "#F5EBD0",
+      "active": "#FFD54A",
+      "outline": 6.0,
+      "outline_color": "#0A0F28",
+      "scale": 1.2,
+      "position": "bottom",
+      "karaoke": false,
+      "glow": false,
+      "reveal": false,
+      "font": "bela-bereka",
+      "split": false,
+      "motion": "rise"
+    }
+  },
+  "overlays": {},
+  "shots": [
+    {
+      "at": 0,
+      "clip": "9100014",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "out"
+    },
+    {
+      "at": 4.56,
+      "clip": "9100004",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "in"
+    },
+    {
+      "at": 9.78,
+      "clip": "9100005",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "out"
+    },
+    {
+      "at": 14.96,
+      "clip": "9100014",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "out"
+    },
+    {
+      "at": 19.73,
+      "clip": "9100014",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "out"
+    },
+    {
+      "at": 27.88,
+      "clip": "9100011",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "out"
+    },
+    {
+      "at": 35.97,
+      "clip": "6032544",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "in"
+    },
+    {
+      "at": 41.8,
+      "clip": "9100011",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "in"
+    },
+    {
+      "at": 46.4,
+      "clip": "9100004",
+      "start": 0,
+      "pan": 0.5,
+      "transition": "dissolve",
+      "move": "out"
+    }
+  ],
+  "fx": {
+    "glow": 0,
+    "dust": false,
+    "flash": []
+  },
+  "channel": {
+    "name": "seb tibeb ሰብ ጥበብ",
+    "handle": "@sebtibeb-tube"
+  },
+  "theme": []
+}
