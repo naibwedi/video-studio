@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Doc, deleteShot, fromPayload, moveCut, moveShot, shotEnd, shotIndexAt, snapCutsToBeats, splitAt, splitOnBars, sweepWords, toSave } from "./model";
+import { Doc, deleteShot, nudgeLines, fromPayload, moveCut, moveShot, shotEnd, shotIndexAt, snapCutsToBeats, splitAt, splitOnBars, sweepWords, toSave } from "./model";
 
 const mk = (): Doc => fromPayload({
   name: "demo", duration: 30,
@@ -102,5 +102,21 @@ describe("v0.7 editing", () => {
     const out = toSave(d);
     expect(out.shots[1].transition).toBe("wipeleft");
     expect(out.subs.preset).toBe("gold");
+  });
+});
+
+describe("lyric nudge", () => {
+  const doc = { duration: 20, lines: [{ id: "a", text: "a", start: 1, end: 3 }, { id: "b", text: "b", start: 5, end: 7 }, { id: "c", text: "c", start: 10, end: 19.9 }] } as unknown as Doc;
+  it("moves one line", () => {
+    const d = nudgeLines(doc, "b", 0.1);
+    expect(d.lines.map(l => l.start)).toEqual([1, 5.1, 10]);
+  });
+  it("moves the later lines too, but not past the end", () => {
+    const d = nudgeLines(doc, "b", 0.5, true);
+    expect(d.lines.map(l => l.start)).toEqual([1, 5.1, 10.1]);
+    expect(d.lines[2].end).toBe(20);
+  });
+  it("does not go before zero", () => {
+    expect(nudgeLines(doc, "a", -2).lines[0].start).toBe(0);
   });
 });

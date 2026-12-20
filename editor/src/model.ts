@@ -166,6 +166,16 @@ export function sweepWords(text: string, start: number, end: number, pad = 0.05)
 }
 export const patchShot = (doc: Doc, id: string, p: Partial<Shot>): Doc => ({ ...doc, shots: doc.shots.map(s => (s.id === id ? { ...s, ...p } : s)) });
 export const patchLine = (doc: Doc, id: string, p: Partial<Line>): Doc => ({ ...doc, lines: doc.lines.map(l => (l.id === id ? { ...l, ...p } : l)) });
+/** Move a lyric line by dt seconds (and, with later = true, every line that starts after it), keeping it inside the song. */
+export function nudgeLines(doc: Doc, id: string, dt: number, later = false): Doc {
+  const me = doc.lines.find(l => l.id === id);
+  if (!me) return doc;
+  const moving = (l: Line) => l.id === id || (later && l.start > me.start);
+  const group = doc.lines.filter(moving);
+  const lo = Math.min(...group.map(l => l.start)), hi = Math.max(...group.map(l => l.end));
+  const d = clamp(dt, -lo, doc.duration - hi);
+  return { ...doc, lines: doc.lines.map(l => (moving(l) ? { ...l, start: round2(l.start + d), end: round2(l.end + d) } : l)) };
+}
 export const patchPopup = (doc: Doc, id: string, p: Partial<Popup>): Doc => ({ ...doc, style: { ...doc.style, popups: doc.style.popups.map(x => (x.id === id ? { ...x, ...p } : x)) } });
 export const patchStyle = (doc: Doc, p: Partial<Style>): Doc => ({ ...doc, style: { ...doc.style, ...p } });
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { AlertTriangle, ArrowLeft, ArrowRight, ClipboardPaste, Crop, Plus, SlidersHorizontal, Trash2, Wand2 } from "lucide-react";
 import { thumbUrl } from "../api";
-import { DEFAULT_FX, FONTS, LOOKS, LYRIC_MOTIONS, MOVES, SUB_PRESETS, SubStyle, TRANSITIONS, Line, deleteShot, fmtShort, moveShot, patchLine, patchPopup, patchShot, patchStyle, round2, shotEnd, uid } from "../model";
+import { DEFAULT_FX, FONTS, LOOKS, LYRIC_MOTIONS, MOVES, SUB_PRESETS, SubStyle, TRANSITIONS, Line, deleteShot, fmtShort, moveShot, nudgeLines, patchLine, patchPopup, patchShot, patchStyle, round2, shotEnd, uid } from "../model";
 import { api } from "../api";
 import { useStore } from "../store";
 import { Modal, NumField, TextField } from "./Fields";
@@ -186,6 +186,8 @@ function LinePanel({ id }: { id: string }) {
   if (i < 0) return null;
   const l = doc.lines[i];
   const now = () => round2(useStore.getState().t);
+  const later = useStore(s => (s as any).nudgeLater ?? false);
+  const nudge = (dt: number) => commit(d => nudgeLines(d, id, dt, later));
   return (
     <div>
       <div className="sect">Lyric line {i + 1}</div>
@@ -199,6 +201,14 @@ function LinePanel({ id }: { id: string }) {
         <button onClick={() => commit(d => patchLine(d, id, { start: now() }))}>Start = playhead</button>
         <button onClick={() => commit(d => patchLine(d, id, { end: now() }))}>End = playhead</button>
       </div>
+      <div className="sect" style={{ marginTop: 4 }}>Nudge (earlier / later)</div>
+      <div className="row" style={{ marginBottom: 6, gap: 4 }}>
+        {[-0.5, -0.1, -0.05, 0.05, 0.1, 0.5].map(dt => (
+          <button key={dt} className="ghost mono" title={`Move ${dt < 0 ? "earlier" : "later"} by ${Math.abs(dt)} s`} onClick={() => nudge(dt)}>{dt > 0 ? "+" : "−"}{Math.abs(dt)}</button>
+        ))}
+      </div>
+      <label className="row dim" style={{ gap: 6, marginBottom: 12, fontSize: 12 }} title="Also move every line after this one by the same amount (when the whole rest of the song is early or late)">
+        <input type="checkbox" checked={later} onChange={e => useStore.setState({ nudgeLater: e.target.checked } as any)} /> and every later line</label>
       <button className="danger" onClick={() => { commit(d => ({ ...d, lines: d.lines.filter(x => x.id !== id) })); setSel(null); }}><Trash2 size={14} /> Delete line</button>
     </div>
   );
