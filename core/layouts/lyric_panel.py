@@ -9,6 +9,12 @@ What it draws (all driven by project.json; first used for the zemenkir-christmas
 - a gold audio visualizer under the lyrics, driven by the song
 Then a finishing pass adds the brand intro, grade, highlight glow, navy vignette, credits bar, corner logo, grain and the song.
 
+The moving picture and the text are rendered as two separate layers (build/layout/scene.mp4 and scene_text.mp4), each cached:
+a lyric, title or credits fix re-renders only the text layer and the finish, not the picture.
+
+9:16 (`studio build <name> --size 9x16`, or `studio short <name>`): a 30-60 s Short from the chorus, the painting on top,
+the lyrics, visualizer, title and a credits line below. Written to exports/<name>/<name>_9x16_short.mp4.
+
 project.json:
   "layout": {
     "kind": "lyric-panel",
@@ -24,6 +30,8 @@ project.json:
     "sky_stars": {"count": 75, "x": [0.47, 1.0], "y": [0.0, 0.5]},   twinkling stars where the depth map is far
     "mist": {"x": 0.38, "y": 0.5}, "motes": {...}, "visualizer": {"y": 640, "start": 8}, "camera": {"zoom": 0.03, "pan": [24, 17]},
     "vignette": "assets/vignette.png"       optional; default: a navy edge vignette in the brand colour
+    "short": {"from": 30.1, "to": 75, "focus": 0.35, ...}    9:16 Short: the part of the song (default: the best chorus part),
+                                            where the painting is cropped (0 = left edge, 1 = right edge), panel/title/footer heights
   }
 """
 import hashlib, json, math, os, subprocess, sys, time
@@ -31,10 +39,12 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from .. import brand, fonts, overlays, paths, project, render
 
-W, H = 1920, 1080
-SW, SH = 2208, 1242                     # source canvas, 15% larger than the frame
+W, H = 1920, 1080                       # the frame
+PW, PH = 1920, 1080                     # the painting area: the whole frame in 16:9, the top of the frame in 9:16
+SW, SH = 2208, 1242                     # source canvas, 15% larger than the painting area
+SIZE = "16x9"
 LATIN = os.path.join(paths.FONTS_DIR, "georgia.ttf")
-VERSION = "2"   # 2: punctuation the font lacks is swapped for a look-alike it has
+VERSION = "3"   # 2: punctuation the font lacks is swapped for a look-alike it has; 3: text is its own layer, 9:16 short
 DEFAULTS = {
     "panel": {"x": 1440, "y": 470, "width": 820},
     "accent": [], "praise": [], "lights": [], "sky_stars": None,
@@ -43,6 +53,8 @@ DEFAULTS = {
     "visualizer": {"y": 640},
     "camera": {"zoom": 0.03, "pan": [24, 17]},
     "workers": 4,
+    "short": {"focus": 0.5, "length": [30, 60], "picture_h": 1152, "title_y": 1245, "panel_y": 1470, "width": 940,
+              "visualizer_y": 1640, "footer_y": 1815},
 }
 
 # set by configure(p) before anything is drawn (one project per process)
@@ -94,12 +106,27 @@ def auto_cards(p):
     return out
 
 
-def configure(p):
-    global FPS, D, N, PANEL_X, PANEL_Y, MAXW, FONT, CFG
+def configure(p, size="16x9"):
+    global FPS, D, N, PANEL_X, PANEL_Y, MAXW, FONT, CFG, W, H, PW, PH, SW, SH, SIZE
     CFG = config(p)
     FPS, D = p["fps"], p["duration"]
     N = round(D * FPS)
-    PANEL_X, PANEL_Y, MAXW = int(CFG["panel"]["x"]), int(CFG["panel"]["y"]), int(CFG["panel"]["width"])
+    SIZE = size
+    if size == "9x16":
+        sh = CFG["short"]
+        W, H = 1080, 1920
+        PW, PH = 1080, int(sh["picture_h"])
+        PANEL_X, PANEL_Y, MAXW = W // 2, int(sh["panel_y"]), int(sh["width"])
+        if CFG.get("visualizer"):
+            CFG["visualizer"] = dict(CFG["visualizer"], y=int(sh["visualizer_y"]))
+        if CFG.get("motes"):
+            CFG["motes"] = {"x": 40, "w": 1000, "y": 80, "h": PH - 200, "count": 55}
+        CFG["cards"] = []
+    else:
+        W, H = 1920, 1080
+        PW, PH = W, H
+        PANEL_X, PANEL_Y, MAXW = int(CFG["panel"]["x"]), int(CFG["panel"]["y"]), int(CFG["panel"]["width"])
+    SW, SH = int(round(PW * 1.15)), int(round(PH * 1.15))
     FONT = CFG["_font"]
     return CFG
 
@@ -155,15 +182,20 @@ def imread(path, flags=None):
     return c.imdecode(np.fromfile(path, np.uint8), c.IMREAD_COLOR if flags is None else flags)   # works with any path (imread fails on non-ASCII)
 
 
-def crop169(a):
+def crop_aspect(a, aspect, focus=0.5):
+    """Crop a picture to an aspect ratio; focus = where the crop sits across a wide picture (0 left, 1 right). -> (crop, x0, y0)"""
     h, w = a.shape[:2]
-    if abs(w / h - 16 / 9) < 0.01:
-        return a
-    if w / h > 16 / 9:
-        nw = int(round(h * 16 / 9)); x = (w - nw) // 2
-        return a[:, x:x + nw]
-    nh = int(round(w * 9 / 16)); y = (h - nh) // 2
-    return a[y:y + nh]
+    if abs(w / h - aspect) < 0.01:
+        return a, 0, 0
+    if w / h > aspect:
+        nw = int(round(h * aspect)); x = int(round(min(max(focus * w - nw / 2, 0), w - nw)))
+        return a[:, x:x + nw], x, 0
+    nh = int(round(w / aspect)); y = (h - nh) // 2
+    return a[y:y + nh], 0, y
+
+
+def crop169(a):
+    return crop_aspect(a, 16 / 9)[0]
 
 
 # ---------------------------------------------------------------- depth and audio bands (cached in build/)
@@ -229,28 +261,71 @@ def bands_path(p):
 
 
 # ---------------------------------------------------------------- scene
+class Layer:
+    """The text layer of one frame: premultiplied colour c and coverage a (composited as scene * (1 - a) + c)."""
+    def __init__(self):
+        self.c = np.zeros((H, W, 3), np.float32)
+        self.a = np.zeros((H, W), np.float32)
+        self.used = False
+        self.box = None          # the part drawn on: (x0, y0, x1, y1)
+
+    def touch(self, x0, y0, x1, y1):
+        self.used = True
+        b = self.box
+        self.box = (x0, y0, x1, y1) if b is None else (min(b[0], x0), min(b[1], y0), max(b[2], x1), max(b[3], y1))
+
+    def clear(self):
+        if self.used:
+            x0, y0, x1, y1 = self.box
+            self.c[y0:y1, x0:x1] = 0; self.a[y0:y1, x0:x1] = 0
+            self.used, self.box = False, None
+
+
+def compose(pic, layer):
+    """Picture (uint8 RGB) with the text layer on top."""
+    if layer is None or not layer.used:
+        return pic
+    out = pic.astype(np.float32) / 255 * (1 - layer.a[..., None]) + layer.c
+    return np.clip(out * 255 + 0.5, 0, 255).astype(np.uint8)
+
+
 class Scene:
-    def __init__(self, p):
+    def __init__(self, p, pic=True, text=True):
+        self.pic, self.text = pic, text
+        if pic:
+            self._init_picture(p)
+        if text:
+            self.lines = load_lines(p)
+            self.cards = [Card(float(a), float(b)) for a, b in CFG["cards"]]
+            self.header = Header(p) if SIZE == "9x16" else None
+            g = np.zeros((121, 121), np.float32)
+            g += gauss((121, 121), 60, 60, 55, 1.6) + gauss((121, 121), 60, 60, 1.6, 40) + 1.4 * gauss((121, 121), 60, 60, 5)
+            self.glint = g
+            self.layer = Layer()
+
+    def _init_picture(self, p):
         c2 = cv()
         c = CFG
-        bg = crop169(imread(c["_bg"]))
+        focus = float(c["short"].get("focus", 0.5)) if SIZE == "9x16" else 0.5
+        bg, bx0, by0 = crop_aspect(imread(c["_bg"]), PW / PH, focus)
         bw = bg.shape[1]
         self.bg = c2.resize(bg[:, :, ::-1].astype(np.float32) / 255, (SW, SH), interpolation=c2.INTER_AREA)
-        d = crop169(imread(depth_path(p), c2.IMREAD_UNCHANGED)).astype(np.float32) / 65535
+        d = imread(depth_path(p), c2.IMREAD_UNCHANGED).astype(np.float32) / 65535
         if d.ndim == 3:
             d = d[..., 0]
+        d = crop_aspect(d, PW / PH, focus)[0]
         d = c2.GaussianBlur(c2.resize(d, (SW, SH), interpolation=c2.INTER_AREA), (0, 0), 5)
-        ox, oy = (SW - W) // 2, (SH - H) // 2
-        self.rel = d[oy:oy + H, ox:ox + W] - 0.3           # depth relative to the focus plane
-        X, Y = np.meshgrid(np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32))
-        self.cx, self.cy = X - W / 2, Y - H / 2
+        ox, oy = (SW - PW) // 2, (SH - PH) // 2
+        self.rel = d[oy:oy + PH, ox:ox + PW] - 0.3           # depth relative to the focus plane
+        X, Y = np.meshgrid(np.arange(PW, dtype=np.float32), np.arange(PH, dtype=np.float32))
+        self.cx, self.cy = X - PW / 2, Y - PH / 2
         # light fields in source space (they move with the parallax)
         s = SW / bw
         z = np.zeros((SH, SW), np.float32)
         self.lan_soft, self.lan_core, self.star_halo, self.star_rays = z, z, z, z
         stars = []
         for L in c["lights"]:
-            lx, ly = float(L["x"]) * s, float(L["y"]) * s
+            lx, ly = (float(L["x"]) - bx0) * s, (float(L["y"]) - by0) * s
             if L.get("kind", "lantern") == "star":
                 self.star_halo = self.star_halo + gauss((SH, SW), lx, ly, 50)
                 self.star_rays = self.star_rays + (gauss((SH, SW), lx, ly, 210, 2.2) + gauss((SH, SW), lx, ly, 2.2, 160))
@@ -277,16 +352,16 @@ class Scene:
                     continue
                 self.sky[n % 3][ya:ya + 17, xa:xa + 17] += a * gauss((17, 17), x - xa, y - ya, r)
                 n += 1
-        # valley mist (output space, tileable horizontally)
+        # valley mist (painting space, tileable horizontally)
         self.fog = None
         if c.get("mist"):
             low = rng.standard_normal((90, 240)).astype(np.float32)
             low = c2.GaussianBlur(np.tile(low, (1, 3)), (0, 0), 4)[:, 240:480]
             low = (low - low.min()) / (low.max() - low.min())
-            tex = c2.resize(low, (2 * W, H), interpolation=c2.INTER_CUBIC)
+            tex = c2.resize(low, (2 * PW, PH), interpolation=c2.INTER_CUBIC)
             self.fog = np.concatenate([tex, tex], 1)
-            yy = np.linspace(0, 1, H, dtype=np.float32)[:, None]
-            xx = np.linspace(0, 1, W, dtype=np.float32)[None, :]
+            yy = np.linspace(0, 1, PH, dtype=np.float32)[:, None]
+            xx = np.linspace(0, 1, PW, dtype=np.float32)[None, :]
             far = np.clip(1 - (self.rel + 0.3 - 0.2) / 0.3, 0, 1)
             self.fogmask = (np.clip((yy - c["mist"].get("y", 0.5)) / 0.25, 0, 1) * np.clip((xx - c["mist"].get("x", 0.38)) / 0.2, 0, 1) * far).astype(np.float32)
 
@@ -305,11 +380,14 @@ class Scene:
         self.kern = {}
         self.praise_w = [(float(a), float(b)) for a, b in c["praise"]]
         self.bands = np.load(bands_path(p)) if c.get("visualizer") else None
-        self.lines = load_lines(p)
-        self.cards = [Card(float(a), float(b)) for a, b in c["cards"]]
-        g = np.zeros((121, 121), np.float32)
-        g += gauss((121, 121), 60, 60, 55, 1.6) + gauss((121, 121), 60, 60, 1.6, 40) + 1.4 * gauss((121, 121), 60, 60, 5)
-        self.glint = g
+        # 9:16: the painting sits at the top and fades into a navy panel
+        self.base = None
+        if (PW, PH) != (W, H):
+            nv = np.array(brand.navy(p)[:3], np.float32) / 255
+            yy = np.linspace(0, 1, H, dtype=np.float32)[:, None, None]
+            self.base = np.broadcast_to(nv * (1.25 - 0.35 * yy), (H, W, 3)).astype(np.float32).copy()
+            ramp = np.clip((PH - np.arange(PH, dtype=np.float32)) / 300, 0, 1)
+            self.pmask = (ramp * ramp * (3 - 2 * ramp))[:, None, None]
 
     def kernel(self, s):
         k = round(s * 2) / 2
@@ -329,6 +407,11 @@ class Scene:
         buf[max(0, y0):min(H, y1), max(0, x0):min(W, x1)] += a * k[ky0:ky1, kx0:kx1]
 
     def frame(self, i):
+        """The whole frame (picture and text), as the video shows it."""
+        return compose(self.picture(i), self.text_layer(i) if self.text else None)
+
+    def picture(self, i):
+        """The moving picture without any text: camera, lights, mist, particles, visualizer."""
         c2 = cv()
         cam = CFG["camera"]
         t = i / FPS
@@ -353,10 +436,14 @@ class Scene:
             img += L[:, :, :1] * np.array([1.0, 0.78, 0.45], np.float32) + L[:, :, 1:] * np.array([0.85, 0.9, 1.0], np.float32)
         # mist
         if self.fog is not None:
-            off = int(t * 14) % (2 * W)
-            a = self.fogmask * self.fog[:, off:off + W] * 0.16
+            off = int(t * 14) % (2 * PW)
+            a = self.fogmask * self.fog[:, off:off + PW] * 0.16
             img = img * (1 - a[..., None]) + a[..., None] * np.array([0.32, 0.42, 0.62], np.float32)
         img *= 1 + 0.012 * math.sin(2 * math.pi * t / 6.4)
+        if self.base is not None:
+            full = self.base.copy()
+            full[:PH] = full[:PH] * (1 - self.pmask) + img * self.pmask
+            img = full
         # particles
         buf = np.zeros((H, W), np.float32)
         m = self.motes
@@ -379,12 +466,21 @@ class Scene:
         img += buf[..., None] * np.array([1.0, 0.82, 0.52], np.float32)
         if self.bands is not None:
             self.visualizer(img, i, t)
+        return np.clip(img * 255 + 0.5, 0, 255).astype(np.uint8)
+
+    def text_layer(self, i):
+        """Title cards and lyric lines of frame i, drawn on their own layer."""
+        t = i / FPS
+        L = self.layer
+        L.clear()
+        if self.header is not None:
+            self.header.draw(L, t, self)
         for card in self.cards:
-            card.draw(img, t, self)
+            card.draw(L, t, self)
         for ln in self.lines:
             if ln.s - 0.3 <= t <= ln.e + 0.8:
-                ln.draw(img, t, self)
-        return np.clip(img * 255 + 0.5, 0, 255).astype(np.uint8)
+                ln.draw(L, t, self)
+        return L
 
     def visualizer(self, img, i, t):
         c2 = cv()
@@ -479,20 +575,24 @@ class Sprite:
         return r0 + (r1 - r0) * u, a0 + (a1 - a0) * u
 
 
-def blend(img, rgb, a, x, y, k=1.0):
+def blend(L, rgb, a, x, y, k=1.0):
+    """Lay premultiplied rgb with coverage a over the text layer L at (x, y)."""
     h, w = a.shape
     x0, y0 = max(0, x), max(0, y); x1, y1 = min(W, x + w), min(H, y + h)
     if x1 <= x0 or y1 <= y0:
         return
     sa = a[y0 - y:y1 - y, x0 - x:x1 - x] * k; sr = rgb[y0 - y:y1 - y, x0 - x:x1 - x] * k
-    img[y0:y1, x0:x1] = img[y0:y1, x0:x1] * (1 - sa[..., None]) + sr
+    L.c[y0:y1, x0:x1] = L.c[y0:y1, x0:x1] * (1 - sa[..., None]) + sr
+    L.a[y0:y1, x0:x1] = L.a[y0:y1, x0:x1] * (1 - sa) + sa
+    L.touch(x0, y0, x1, y1)
 
 
-def add_glint(img, g, x, y, k):
+def add_glint(L, g, x, y, k):
     h, w = g.shape
     x0, y0 = max(0, x), max(0, y); x1, y1 = min(W, x + w), min(H, y + h)
     if x1 > x0 and y1 > y0:
-        img[y0:y1, x0:x1] += (g[y0 - y:y1 - y, x0 - x:x1 - x] * k)[..., None] * np.array([1.0, 0.86, 0.55], np.float32)
+        L.c[y0:y1, x0:x1] += (g[y0 - y:y1 - y, x0 - x:x1 - x] * k)[..., None] * np.array([1.0, 0.86, 0.55], np.float32)
+        L.touch(x0, y0, x1, y1)
 
 
 def draw_words(img, sp, cx, cy, states, shimmer=None):
@@ -561,7 +661,7 @@ class Line:
         self.gap = (nxt - e) if nxt is not None else 99
         self.n = len(words)
 
-    def draw(self, img, t, sc):
+    def draw(self, L, t, sc):
         out_d = 0.45 if self.gap < 0.5 else 0.9
         q = smooth((t - (self.e - 0.06)) / out_d)
         st = []
@@ -574,13 +674,13 @@ class Line:
             u = (t - (self.s + 0.35)) / 1.1
             if 0 < u < 1:
                 sh = shimmer_band(self.sp, u)
-        draw_words(img, self.sp, PANEL_X, PANEL_Y, st, sh)
+        draw_words(L, self.sp, PANEL_X, PANEL_Y, st, sh)
         if self.accent:
             k = math.sin(math.pi * min(max((t - self.s - 0.25) / 0.9, 0), 1)) * (1 - q)
             if k > 0.01:
                 Wd, Ht = self.sp.size
                 gx = int(PANEL_X - Wd / 2 + self.sp.end[0]) - 60; gy = int(PANEL_Y - Ht / 2 + self.sp.end[1]) - 60
-                add_glint(img, sc.glint, gx, gy, 0.8 * k)
+                add_glint(L, sc.glint, gx, gy, 0.8 * k)
 
 
 def load_lines(p):
@@ -591,18 +691,48 @@ def load_lines(p):
     return [Line(s, e, x, a, rows[i + 1][0] if i + 1 < len(rows) else None) for i, (s, e, x, a) in enumerate(rows)]
 
 
+def fitted(text, size, maxw):
+    """The lyric font at size, smaller if text would be wider than maxw."""
+    f = ImageFont.truetype(FONT, size)
+    w = f.getlength(text)
+    return ImageFont.truetype(FONT, max(20, int(size * maxw / w))) if w > maxw else f
+
+
+class Header:
+    """9:16 Short: the song title above the lyrics and a credits line at the bottom, for the whole clip."""
+    def __init__(self, p):
+        title = drawable(CFG["title"])
+        ft = fitted(title, 78, MAXW)
+        self.title = Sprite([[(w, ft) for w in title.split()]], True, 0.5)
+        cr = brand.credits_cfg(p)
+        singer = next((n for r, n in (cr["items"] if cr else []) if r.lower().startswith("singer")), "")
+        foot = " · ".join(x for x in (singer, (p.get("channel") or {}).get("handle", "")) if x)
+        self.foot = Sprite([mixed(foot, 40, 34)], False, 0.2) if foot else None
+        sh = CFG["short"]
+        self.ty, self.fy = int(sh["title_y"]), int(sh["footer_y"])
+
+    def draw(self, L, t, sc):
+        k = smooth((t - T0) / 0.8)
+        draw_words(L, self.title, PANEL_X, self.ty, [(k, 0, 0)] * len(self.title.cells))
+        if self.foot is not None:
+            draw_words(L, self.foot, PANEL_X, self.fy, [(0.9 * k, 0, 0)] * len(self.foot.cells))
+
+
+T0 = 0.0          # first second of what is being rendered (a Short starts mid-song)
+
+
 class Card:
     """Opening and closing title: title words, a gold rule drawn from the centre, subtitle, channel line."""
     def __init__(self, t0, t1):
         self.t0, self.t1 = t0, t1
-        ft = ImageFont.truetype(FONT, 132)
+        ft = fitted(drawable(CFG["title"]), 132, MAXW + 200)
         self.title = Sprite([[(w, ft) for w in drawable(CFG["title"]).split()]], True, 0.7)
         sub = CFG.get("subtitle") or ""
         self.sub = Sprite([mixed(sub, 46, 40)], False, 0.25) if sub.strip() else None
         chan = (CFG.get("channel") or CHANNEL or "").strip()
         self.chan = Sprite([mixed(chan, 46, 40)], False, 0.25) if chan else None
 
-    def draw(self, img, t, sc):
+    def draw(self, L, t, sc):
         if not (self.t0 - 0.2 <= t <= self.t1 + 1.2):
             return
         q = smooth((t - self.t1) / 1.1)
@@ -611,86 +741,124 @@ class Card:
             p = ease((t - (self.t0 + k * 0.2)) / 1.0)
             st.append((p * (1 - q), 30 * (1 - p) - 30 * q, max(1 - p, 0.8 * q)))
         u = (t - (self.t0 + 1.4)) / 1.6
-        draw_words(img, self.title, PANEL_X, PANEL_Y - 70, st, shimmer_band(self.title, u) if 0 < u < 1 else None)
+        draw_words(L, self.title, PANEL_X, PANEL_Y - 70, st, shimmer_band(self.title, u) if 0 < u < 1 else None)
         r = ease((t - (self.t0 + 1.2)) / 1.4) * (1 - q)
         if r > 0.005:
             half = int(300 * r); y = PANEL_Y + 28
-            seg = img[y - 1:y + 2, PANEL_X - half:PANEL_X + half]
+            sl = (slice(y - 1, y + 2), slice(PANEL_X - half, PANEL_X + half))
             fade = np.abs(np.linspace(-1, 1, 2 * half, dtype=np.float32))
             a = (1 - fade ** 3)[None, :, None] * np.array([[0.4], [0.9], [0.4]], np.float32)[:, :, None] * (1 - q)
-            img[y - 1:y + 2, PANEL_X - half:PANEL_X + half] = seg * (1 - a) + np.array([0.95, 0.76, 0.42], np.float32) * a
+            L.c[sl] = L.c[sl] * (1 - a) + np.array([0.95, 0.76, 0.42], np.float32) * a
+            L.a[sl] = L.a[sl] * (1 - a[..., 0]) + a[..., 0]
+            L.touch(PANEL_X - half, y - 1, PANEL_X + half, y + 2)
             k = r * (1 - q)
-            add_glint(img, sc.glint, PANEL_X - 60, y - 60, 0.7 * k)
+            add_glint(L, sc.glint, PANEL_X - 60, y - 60, 0.7 * k)
         for spr, y, d0 in ((self.sub, PANEL_Y + 90, 2.0), (self.chan, PANEL_Y + 170, 2.6)):
             if spr is None:
                 continue
             p = ease((t - (self.t0 + d0)) / 1.0)
-            draw_words(img, spr, PANEL_X, y, [(p * (1 - q) * 0.92, 16 * (1 - p) - 20 * q, max(1 - p, 0.8 * q))] * len(spr.cells))
+            draw_words(L, spr, PANEL_X, y, [(p * (1 - q) * 0.92, 16 * (1 - p) - 20 * q, max(1 - p, 0.8 * q))] * len(spr.cells))
 
 
 CHANNEL = ""
 
 
 # ---------------------------------------------------------------- rendering
+PICTURE_KEYS = ("background", "depth", "lights", "sky_stars", "mist", "motes", "visualizer", "camera", "praise", "panel", "short")
+TEXT_KEYS = ("accent", "title", "subtitle", "cards", "panel", "font", "short")
+
+
+def _stamp(files):
+    def name(f):
+        try:
+            return paths.rel(f)
+        except ValueError:          # on another drive
+            return os.path.abspath(f)
+    return [(name(f), os.path.getsize(f), int(os.path.getmtime(f))) for f in files]
+
+
+def _key(*parts):
+    return hashlib.sha1(json.dumps([VERSION, SIZE, FPS, D] + list(parts), ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+
+
 def scene_key(p):
-    c = {k: v for k, v in CFG.items() if not k.startswith("_") and k != "workers"}
-    files = [CFG["_bg"], CFG["_font"], p["_audio"]] + ([project.resolve_file(p, CFG["depth"])] if CFG.get("depth") else [])
-    stamp = [(paths.rel(f), os.path.getsize(f), int(os.path.getmtime(f))) for f in files]
+    """Changes when anything in the moving picture changes (not the lyrics or titles)."""
+    files = [CFG["_bg"], p["_audio"]] + ([project.resolve_file(p, CFG["depth"])] if CFG.get("depth") else [])
+    return _key({k: CFG.get(k) for k in PICTURE_KEYS}, _stamp(files), (p.get("colors") or {}).get("navy"))
+
+
+def text_key(p):
+    """Changes when the lyrics, their timing, the titles or the credits line change."""
     lines = [(l["text"], l["start"], l["end"]) for l in p["subtitles"]["lines"]]
-    return hashlib.sha1(json.dumps([VERSION, c, stamp, lines, CHANNEL, p["fps"], p["duration"]], ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+    cr = brand.credits_cfg(p)
+    return _key({k: CFG.get(k) for k in TEXT_KEYS}, _stamp([CFG["_font"]]), lines, CHANNEL, (p.get("channel") or {}).get("handle"),
+                cr["items"] if cr else None)
 
 
-def render_frames(name, a, b, out):
-    """(one worker process) render frames a..b-1 into out."""
-    p = project.load(name)
-    setup(p)
-    sc = Scene(p)
-    proc = subprocess.Popen([paths.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-                             "-i", "-", "-c:v", "libx264", "-preset", "medium", "-crf", "12", "-pix_fmt", "yuv420p", "-threads", "3", out],
-                            stdin=subprocess.PIPE)
-    t0 = time.time()
-    for i in range(a, b):
-        proc.stdin.write(sc.frame(i).tobytes())
-        if (i - a) % 480 == 0:
-            print(f"  [{os.path.basename(out)}] {i - a}/{b - a} frames  {time.time() - t0:.0f}s", flush=True)
-    proc.stdin.close()
-    if proc.wait() != 0:
-        raise SystemExit(f"encoding {out} failed")
-
-
-def setup(p):
-    global CHANNEL
-    configure(p)
+def setup(p, size="16x9", t0=0.0):
+    global CHANNEL, T0
+    configure(p, size)
     CHANNEL = (p.get("channel") or {}).get("name", "")
+    T0 = t0
 
 
-def render_scene(p, a, b, out, workers):
-    """Frames a..b-1 of the moving picture (no logo/intro/credits/audio), split over worker processes."""
-    ldir = os.path.dirname(out)
+def render_frames(name, a, b, size, scene_out, text_out, t0=0.0):
+    """(one worker process) render frames a..b-1 of the picture into scene_out and/or the text layer into text_out ('-' = skip)."""
+    p = project.load(name)
+    setup(p, size, t0)
+    want_pic, want_text = scene_out != "-", text_out != "-"
+    sc = Scene(p, pic=want_pic, text=want_text)
+
+    def enc(out, w, h, crf, pix):
+        return subprocess.Popen([paths.ffmpeg(), "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", str(FPS),
+                                 "-i", "-", "-c:v", "libx264", "-preset", "medium" if pix == "yuv420p" else "fast", "-crf", str(crf),
+                                 "-pix_fmt", pix, "-threads", "3", out], stdin=subprocess.PIPE)
+    pp = enc(scene_out, W, H, 12, "yuv420p") if want_pic else None
+    tp = enc(text_out, W, 2 * H, 8, "yuv444p") if want_text else None     # colour on top, coverage below
+    stack = np.zeros((2 * H, W, 3), np.uint8)
+    prev = None
+    t_start = time.time()
+    for i in range(a, b):
+        if pp:
+            pp.stdin.write(sc.picture(i).tobytes())
+        if tp:
+            L = sc.text_layer(i)
+            if prev:                                   # only the part drawn on changes from frame to frame
+                x0, y0, x1, y1 = prev
+                stack[y0:y1, x0:x1] = 0; stack[H + y0:H + y1, x0:x1] = 0
+            prev = L.box if L.used else None
+            if prev:
+                x0, y0, x1, y1 = prev
+                stack[y0:y1, x0:x1] = np.clip(L.c[y0:y1, x0:x1] * 255 + 0.5, 0, 255).astype(np.uint8)
+                stack[H + y0:H + y1, x0:x1] = np.clip(L.a[y0:y1, x0:x1] * 255 + 0.5, 0, 255).astype(np.uint8)[..., None]
+            tp.stdin.write(stack.tobytes())
+        if (i - a) % 480 == 0:
+            print(f"  [{os.path.basename(scene_out if pp else text_out)}] {i - a}/{b - a} frames  {time.time() - t_start:.0f}s", flush=True)
+    for pr, out in ((pp, scene_out), (tp, text_out)):
+        if pr:
+            pr.stdin.close()
+            if pr.wait() != 0:
+                raise SystemExit(f"encoding {out} failed")
+
+
+def render_layers(p, a, b, targets, workers, t0=0.0):
+    """Frames a..b-1 of the layers in targets ({'scene': path, 'text': path}), split over worker processes."""
+    ldir = os.path.dirname(next(iter(targets.values())))
     os.makedirs(ldir, exist_ok=True)
     k = max(1, min(workers, (b - a) // 48 or 1))
     cuts = [a + (b - a) * j // k for j in range(k + 1)]
-    parts = [os.path.join(ldir, f"part{j}.mp4") for j in range(k)]
-    procs = [subprocess.Popen([sys.executable, "-m", "core.layouts.lyric_panel", p["_name"], "frames", str(cuts[j]), str(cuts[j + 1]), parts[j]],
+    parts = {kind: [os.path.join(ldir, f"{kind}_part{j}.mp4") for j in range(k)] for kind in targets}
+    procs = [subprocess.Popen([sys.executable, "-m", "core.layouts.lyric_panel", p["_name"], "frames", str(cuts[j]), str(cuts[j + 1]), SIZE,
+                               parts["scene"][j] if "scene" in parts else "-", parts["text"][j] if "text" in parts else "-", f"{t0:.4f}"],
                               cwd=paths.ROOT) for j in range(k)]
     if not all(pr.wait() == 0 for pr in procs):
         raise SystemExit("the layout render failed (see the messages above)")
-    lst = os.path.join(ldir, "parts.txt")
-    open(lst, "w").write("".join(f"file '{os.path.basename(f)}'\n" for f in parts))
-    render.run(["-f", "concat", "-safe", "0", "-i", paths.rel(lst), "-c", "copy", paths.rel(out)])
-    for f in parts:
-        os.remove(f)
-
-
-def make_vignette(path, navy):
-    y, x = np.mgrid[0:H, 0:W].astype("f")
-    d = np.sqrt(((x - 960) / 960) ** 2 + ((y - 520) / 600) ** 2)
-    t = np.clip((d - 0.52) / 0.78, 0, 1)
-    a = (t * t * (3 - 2 * t)) * 0.66
-    rgba = np.zeros((H, W, 4), "u1")
-    rgba[..., :3] = navy[:3]
-    rgba[..., 3] = (a * 255).astype("u1")
-    Image.fromarray(rgba, "RGBA").save(path)
+    for kind, out in targets.items():
+        lst = os.path.join(ldir, f"{kind}_parts.txt")
+        open(lst, "w").write("".join(f"file '{os.path.basename(f)}'\n" for f in parts[kind]))
+        render.run(["-f", "concat", "-safe", "0", "-i", paths.rel(lst), "-c", "copy", paths.rel(out)])
+        for f in parts[kind]:
+            os.remove(f)
 
 
 def make_logo(p, path, size=118):
@@ -703,20 +871,18 @@ def make_logo(p, path, size=118):
     lg.save(path)
 
 
-def finish(p, scene, out, t0, t1, final=True):
-    """Brand intro, grade, highlight glow, vignette, credits bar, logo, grain, fade out, and the song."""
-    bdir = os.path.join(p["_dir"], "build", "layout")
-    cols = p.get("colors") or {}
-    navy = brand.hex_rgb(cols.get("navy", "#060D26"))
-    vig = project.resolve_file(p, CFG["vignette"]) if CFG.get("vignette") else os.path.join(bdir, "vignette.png")
-    if not CFG.get("vignette"):
-        make_vignette(vig, navy)
+def finish(p, scene, text, out, t0, t1, final=True, short=False):
+    """Text layer, brand intro, grade, highlight glow, vignette, credits bar, logo, grain, fades, and the song."""
+    bdir = os.path.dirname(scene)
+    vig = project.resolve_file(p, CFG["vignette"]) if CFG.get("vignette") and not short else \
+        brand.make_vignette(W, H, brand.navy(p), os.path.join(bdir, "vignette.png"))
     L = t1 - t0
     loop = lambda f: ["-loop", "1", "-framerate", str(FPS), "-t", f"{L:.3f}", "-i", paths.rel(f)]
-    inputs = ["-i", paths.rel(scene)]
-    fx, nxt = [], 1
-    cur = "[0:v]"
-    intro = brand.intro_cfg(p)
+    inputs = ["-i", paths.rel(scene), "-i", paths.rel(text)]
+    fx = [f"[1:v]format=gbrp,split[ts1][ts2]", f"[ts1]crop={W}:{H}:0:0[tcol]", f"[ts2]crop={W}:{H}:0:{H},format=gray[talp]",
+          "[tcol][talp]alphamerge[tl]", "[0:v]format=gbrp[pic]", "[pic][tl]overlay=format=gbrp:alpha=premultiplied[st]"]
+    cur, nxt = "[st]", 2
+    intro = None if short else brand.intro_cfg(p)
     if intro and t0 < intro["length"]:
         inputs += ["-ss", f"{t0:.3f}", "-i", paths.rel(intro["clip"])]
         fx.append(f"[{nxt}:v]scale={W}:{H},fps={FPS},format=yuva420p,fade=t=out:st={intro['length'] - intro['fade'] - t0:.3f}:d={intro['fade']}:alpha=1[intro]")
@@ -729,7 +895,7 @@ def finish(p, scene, out, t0, t1, final=True):
     inputs += loop(vig)
     fx.append(f"[glow][{nxt}:v]overlay=format=gbrp[vig]")
     cur, nxt = "[vig]", nxt + 1
-    cr = brand.credits_cfg(p)
+    cr = None if short else brand.credits_cfg(p)
     if cr:
         wins = [(a - t0, b - t0) for a, b in cr["show"] if b > t0 and a < t1]
         if wins:
@@ -748,27 +914,30 @@ def finish(p, scene, out, t0, t1, final=True):
         lpath = os.path.join(bdir, "logo.png")
         make_logo(p, lpath)
         inputs += loop(lpath)
-        fx.append(f"[{nxt}:v]format=rgba,fade=t=in:st={float(logo.get('in') or 0) - t0:.3f}:d=2:alpha=1[lg]")
+        lin = 0.6 if short else max(0.0, float(logo.get("in") or 0) - t0)
+        fade = f",fade=t=in:st={lin:.3f}:d=2:alpha=1" if short or float(logo.get("in") or 0) >= t0 else ""   # already on screen when this part starts
+        fx.append(f"[{nxt}:v]format=rgba{fade}[lg]")
         fx.append(f"{cur}[lg]overlay=format=gbrp[lgv]")
         cur, nxt = "[lgv]", nxt + 1
     tail = f"{cur}format=yuv420p,noise=c0s=5:c0f=t+u"
-    if not intro and t0 < 1:
-        tail += f",fade=t=in:st=0:d=1"
-    if t1 > D - 1.8:
-        tail += f",fade=t=out:st={D - 1.8 - t0:.3f}:d=1.8"
+    fade_in = 0.5 if short else (1.0 if not intro and t0 < 1 else 0.0)
+    fade_out = 1.2 if short else (1.8 if t1 > D - 1.8 else 0.0)
+    if fade_in:
+        tail += f",fade=t=in:st=0:d={fade_in}"
+    if fade_out:
+        tail += f",fade=t=out:st={L - fade_out:.3f}:d={fade_out}"
     fx.append(tail + "[look]")
     inputs += ["-ss", f"{t0:.3f}", "-t", f"{L:.3f}", "-i", paths.rel(p["_audio"])]
     script = os.path.join(bdir, "finish_filter.txt")
     open(script, "w", encoding="utf-8").write(";\n".join(fx))
     enc = ["-c:v", "libx264", "-threads", "8", "-preset", "slow", "-crf", "15"] if final else ["-c:v", "libx264", "-preset", "faster", "-crf", "18"]
+    afx = ["-af", f"afade=t=in:st=0:d=0.4,afade=t=out:st={L - 1.5:.3f}:d=1.5"] if short else []
     part = out + ".part.mp4"
     render.run(inputs + ["-/filter_complex", paths.rel(script), "-map", "[look]", "-map", f"{nxt}:a", "-frames:v", str(round(L * FPS))]
-               + enc + ["-pix_fmt", "yuv420p"] + render.COLOR_TAGS + ["-c:a", "aac", "-b:a", "320k", "-movflags", "+faststart", paths.rel(part)])
+               + enc + ["-pix_fmt", "yuv420p"] + render.COLOR_TAGS + ["-c:a", "aac", "-b:a", "320k"] + afx + ["-movflags", "+faststart", paths.rel(part)])
     out = render.publish(part, out)
-    m_extra = {"logo_png": lpath, "logo_in": (float(logo.get("in") or 0) - t0) if logo else None}
-    p2 = dict(p, duration=L)
-    render.write_manifest(out, p2, W, H, layout="lyric-panel", range=[t0, t1], fade_in=0.0 if (intro or t0 >= 1) else 1.0,
-                          fade_out=1.8 if t1 > D - 1.8 else 0.0, **m_extra)
+    m_extra = {"logo_png": lpath, "logo_in": (lin if logo else None)}
+    render.write_manifest(out, dict(p, duration=L), W, H, layout="lyric-panel", range=[t0, t1], fade_in=fade_in, fade_out=fade_out, **m_extra)
     if t0 > 0:   # a part of the song: the manifest's audio check must compare with the same part
         m = json.load(open(os.path.splitext(out)[0] + ".qc.json", encoding="utf-8"))
         m["audio_offset"] = t0
@@ -776,50 +945,90 @@ def finish(p, scene, out, t0, t1, final=True):
     return out
 
 
+def short_window(p):
+    """The part of the song for the 9:16 Short: given in layout.short.from/to, else the 30-60 s with the most chorus (accent) lines."""
+    sh = CFG["short"]
+    if sh.get("from") is not None and sh.get("to") is not None:
+        return float(sh["from"]), float(sh["to"])
+    lo, hi = (float(x) for x in sh.get("length", [30, 60]))
+    lines = sorted((l for l in p["subtitles"]["lines"] if float(l["end"]) > float(l["start"]) and l["text"].strip()), key=lambda l: float(l["start"]))
+    if not lines:
+        return 0.0, min(D, lo)
+    acc = [a for a in CFG.get("accent") or [] if a]
+    is_acc = lambda l: any(a in l["text"] for a in acc)
+    best = None
+    for l in lines:
+        a = max(0.0, float(l["start"]) - 1.0)
+        ends = [float(x["end"]) for x in lines if float(x["start"]) >= a and float(x["end"]) <= a + hi - 1.2]
+        if not ends:
+            continue
+        b = min(D, max(max(ends) + 1.2, a + lo))
+        inside = [x for x in lines if float(x["start"]) >= a and float(x["end"]) <= b]
+        score = (sum(map(is_acc, inside)), len(inside), -a)
+        if best is None or score > best[0]:
+            best = (score, a, b)
+    return (best[1], best[2]) if best else (0.0, min(D, hi))
+
+
+def _cached(path, want):
+    return os.path.exists(path) and os.path.exists(path + ".key") and open(path + ".key").read() == want
+
+
 def build(p, size_name="16x9", variant="full", preview=False, t_from=None, t_to=None):
-    """Render the whole video (or the part t_from..t_to). Preview = 40 s around the first lyric line."""
-    if size_name != "16x9":
-        print(f"  the lyric-panel layout is 16:9 only; skipping {size_name}")
+    """Render the whole video (or the part t_from..t_to). 9:16 = the Short. Preview = 40 s around the first lyric line."""
+    if size_name not in ("16x9", "9x16"):
         return None
     t_start = time.time()
-    setup(p)
-    if preview and t_from is None:
+    short = size_name == "9x16"
+    setup(p, size_name)
+    if short and t_from is None:
+        t_from, t_to = short_window(p)
+    elif preview and t_from is None:
         first = min((float(l["start"]) for l in p["subtitles"]["lines"]), default=0.0)
         t_from, t_to = max(0.0, first - 5), min(D, first + 35)
     t0 = max(0.0, float(t_from or 0.0))
     t1 = min(D, float(t_to)) if t_to is not None else D
     a, b = round(t0 * FPS), round(t1 * FPS)
     t0, t1 = a / FPS, b / FPS
-    whole = a == 0 and b == N
-    print(f"{p['_name']} lyric-panel 16x9: {'whole song' if whole else f'{t0:.1f}-{t1:.1f}s'}, {b - a} frames")
+    setup(p, size_name, t0)
+    whole = a == 0 and b == N and not short
+    print(f"{p['_name']} lyric-panel {size_name}: {'whole song' if whole else f'{t0:.1f}-{t1:.1f}s'}, {b - a} frames")
     depth_path(p)
     if CFG.get("visualizer"):
         bands_path(p)
-    ldir = os.path.join(p["_dir"], "build", "layout")
+    ldir = os.path.join(p["_dir"], "build", "layout" + ("_short" if short else ""))
     os.makedirs(ldir, exist_ok=True)
-    key = scene_key(p)
-    scene = os.path.join(ldir, "scene.mp4" if whole else "range.mp4")
-    keyf = scene + ".key"
-    want = f"{key}|{a}|{b}"
-    if os.path.exists(scene) and os.path.exists(keyf) and open(keyf).read() == want:
-        print("  picture unchanged since the last build: reusing it (only the finish runs)")
-    else:
-        if os.path.exists(keyf):
-            os.remove(keyf)
-        render_scene(p, a, b, scene, int(CFG.get("workers", 4)))
-        open(keyf, "w").write(want)
+    tag = "scene" if whole else "range"
+    scene, text = os.path.join(ldir, f"{tag}.mp4"), os.path.join(ldir, f"{tag}_text.mp4")
+    want = {"scene": f"{scene_key(p)}|{a}|{b}", "text": f"{text_key(p)}|{a}|{b}|{t0:.4f}"}
+    need = {k: f for k, f in (("scene", scene), ("text", text)) if not _cached(f, want[k])}
+    for k in ("scene", "text"):
+        if k not in need:
+            print(f"  {'picture' if k == 'scene' else 'text layer'} unchanged since the last build: reusing it")
+    if need:
+        for f in need.values():
+            if os.path.exists(f + ".key"):
+                os.remove(f + ".key")
+        render_layers(p, a, b, need, int(CFG.get("workers", 4)), t0)
+        for k, f in need.items():
+            open(f + ".key", "w").write(want[k])
     exp = os.path.join(paths.EXPORTS, p["_name"])
     os.makedirs(exp, exist_ok=True)
-    out = render.output_path(p, "16x9", "full", False) if whole else os.path.join(exp, f"{p['_name']}_16x9_{t0:.0f}-{t1:.0f}s.mp4")
-    out = finish(p, scene, out, t0, t1, final=whole)
+    if short:
+        out = os.path.join(exp, f"{p['_name']}_9x16_short.mp4")
+    elif whole:
+        out = render.output_path(p, "16x9", "full", False)
+    else:
+        out = os.path.join(exp, f"{p['_name']}_16x9_{t0:.0f}-{t1:.0f}s.mp4")
+    out = finish(p, scene, text, out, t0, t1, final=whole or short, short=short)
     if whole:
         overlays.write_srt(p, os.path.join(exp, f"{p['_name']}.srt"))
     print(f"  wrote {paths.rel(out)}  ({time.time() - t_start:.0f}s)")
     return out
 
 
-def stills(p, times, outdir):
-    setup(p)
+def stills(p, times, outdir, size="16x9"):
+    setup(p, size)
     depth_path(p)
     if CFG.get("visualizer"):
         bands_path(p)
@@ -833,9 +1042,33 @@ def stills(p, times, outdir):
     return res
 
 
+# ---------------------------------------------------------------- one frame for the editor's preview
+_LIVE = {"key": None, "scene": None}
+_LOCK = __import__("threading").Lock()
+
+
+def preview_frame(p, t, size="16x9", width=960):
+    """JPEG bytes of the real look at second t (picture and text, before the finishing grade). The scene is kept between calls."""
+    import io
+    with _LOCK:
+        setup(p, size)
+        key = (p["_name"], size, scene_key(p), text_key(p))
+        if _LIVE["key"] != key:
+            depth_path(p)
+            if CFG.get("visualizer"):
+                bands_path(p)
+            _LIVE["scene"], _LIVE["key"] = Scene(p), key
+        img = _LIVE["scene"].frame(min(N - 1, max(0, round(float(t) * FPS))))
+    im = Image.fromarray(img)
+    im = im.resize((width, round(width * H / W)), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=85)
+    return buf.getvalue()
+
+
 if __name__ == "__main__":
     name, cmd = sys.argv[1], sys.argv[2]
     if cmd == "frames":
-        render_frames(name, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5])
+        render_frames(name, int(sys.argv[3]), int(sys.argv[4]), sys.argv[5], sys.argv[6], sys.argv[7], float(sys.argv[8]))
     elif cmd == "stills":
         print("\n".join(stills(project.load(name), sys.argv[4:], sys.argv[3])))

@@ -72,7 +72,7 @@ export const useStore = create<State>((set, get) => ({
       const doc = fromPayload(d);
       const vw = Math.max(600, window.innerWidth - 220);
       set({ name, doc, saved: doc, notes: d.notes || [], dirty: false, hist: [], fut: [], tx: null, sel: null, t: 0, seekId: get().seekId + 1, playing: false,
-        ppx: clamp(vw / Math.max(10, doc.duration), 2, 200), peaks: [], beats: null, home: false, savedAt: null, rev: d.rev || "", conflict: false });
+        ppx: clamp(vw / Math.max(10, doc.duration), 2, 200), peaks: [], beats: null, home: false, savedAt: null, rev: d.rev || "", conflict: false, layout: d.layout || null } as any);
       localStorage.setItem("studio.project", name);
       api<any>(`/api/peaks/${name}`).then(p => { if (get().name === name) set({ peaks: p.peaks }); }).catch(() => {});
       api<Beats>(`/api/beats/${name}`).then(b => { if (get().name === name) set({ beats: b }); }).catch(() => {});

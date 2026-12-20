@@ -113,7 +113,7 @@ def project_payload(name):
             "shots": [{"at": s["at"], "clip": s["clip"], "start": s["start"], "pan": s["pan"], "transition": s["transition"],
                        "tags": tags.get(s["clip"], {}).get("tags", [])} for s in p["_shots"]],
             "exports": export_files(name), "audio": os.path.basename(p["_audio"]), "channel": p["channel"], "overlays": p["overlays"],
-            "export_dir": os.path.join(paths.EXPORTS, name),
+            "export_dir": os.path.join(paths.EXPORTS, name), "layout": (raw.get("layout") or {}).get("kind"),
             "notes": [{"level": a, "text": b} for a, b in qc.project_checks(p)]}
 
 
@@ -347,6 +347,21 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(beats.analyse(m[1]))
             if m := re.fullmatch(r"/api/versions/([\w-]+)", path):
                 return self.send_json(versions.listing(m[1]))
+            if m := re.fullmatch(r"/api/layout-frame/([\w-]+)", path):       # the real look of a layout video at one moment
+                from . import layouts
+                p = project.load(m[1])
+                lay = layouts.get(p)
+                if not lay or not hasattr(lay, "preview_frame"):
+                    return self.send_json({"error": "not a layout video"}, 404)
+                size = (q.get("size") or ["16x9"])[0]
+                body = lay.preview_frame(p, float((q.get("t") or ["0"])[0]), "9x16" if size == "9x16" else "16x9")
+                self.send_response(200)
+                self.send_header("Content-Type", "image/jpeg")
+                self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(body)
+                return
             if path == "/api/archived":
                 return self.send_json(project.archived())
             if path == "/api/templates":

@@ -388,5 +388,24 @@ grade, glow, navy vignette, credits bar, logo and grain. All settings are descri
 - The depth map is made automatically the first time (Depth Anything V2 Small, CPU, about a minute) and kept in `build/`.
 - Lyrics, timing, title, credits and logo come from the normal project fields, so the editor and Auto-time lyrics work as usual.
 - `studio build <project> --from 25 --to 60` renders just that part at full quality to check a look; `--preview` renders 40 s around the first lyric.
-- The full song takes long (the picture is drawn frame by frame). When only the credits, logo or intro change, the picture is reused and only the finish runs.
-- 16:9 only for now.
+- The picture and the text are drawn as two separate layers. Change a lyric, its timing or the title and only the text layer is redrawn
+  (a 20 s part: about 1.5 min instead of 3.5); change the credits, logo or intro and only the finish runs.
+- `studio build <project> --size 9x16` makes a **Short**: the painting on top, title, lyrics, visualizer and "singer · handle" below,
+  30-60 s around the chorus (the part with the most accent lines). Set `"layout": {"short": {"focus": 0.22, "from": 46, "to": 102}}`
+  to move the crop (0 = left of the painting, 1 = right) or pick the part yourself.
+- In the editor, a paused frame of a layout video shows the **real look** (last saved version, before the final grade).
+
+## v0.13: look, Shorts, YouTube pack, archive, clips template
+
+- **Brand look** (`"look"` in `library/brand/brand.json`): every video gets the warm grade, a soft glow on the highlights, a navy
+  edge vignette and fine grain unless the project sets its own `grade`.
+- **YouTube pack** (`studio youtube <project> [--at 15]`): `exports/<project>/YouTube/` with the description (title, chapters,
+  credits, lyrics), `chapters.txt`, captions `.srt` and `thumbnail.jpg`. Chapters come from `"chapters": [[0, "title"], [30, "ሃሌ ሉያ"]]`
+  in project.json, or are found from the pauses in the singing.
+- **Archive** (`studio archive <project>`, `studio archive <project> --restore`, or the box icon on a video in *All your videos*):
+  moves a project to `archive/` (not in git) so the list stays short. Nothing is deleted.
+- **Nudge** (Inspector, on a lyric line): move the line, or the line and every later one, by ±0.05/0.1/0.5 s.
+- **Clips story template** (`library/templates/clips-story.json`, from the zemenkir v3 edit): the **Prayer** lyric look
+  (large Bela Bereka cream lyrics on a dark veil with a gold rule and cross, lines with the title's first words in gold),
+  a gold star glint at each sung section (`"fx": {"glints": "sections"}` or a list of times), gold dust
+  (`"dust": true` or only in windows `[[30, 60]]`), the brand intro and credits. Apply it from *Earlier versions and templates*.

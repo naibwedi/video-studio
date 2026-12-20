@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronsLeft, ChevronsRight, Maximize, Pause, Play, StepBack, StepForward, Smartphone, Monitor, PictureInPicture2 } from "lucide-react";
 import { Compositor } from "../engine/compositor";
 import { audioUrl } from "../api";
@@ -22,6 +22,21 @@ export function Preview({ follower = false }: { follower?: boolean }) {
   const playing = useStore(s => s.playing), rate = useStore(s => s.rate), seekId = useStore(s => s.seekId);
   const popped = useUI(s => s.popped) && !follower;
   const st = useStore;
+  // a layout video (e.g. lyric-panel) draws its own picture: when paused, show the real look rendered by the studio
+  const layout = useStore(s => (s as any).layout as string | null), rev = useStore(s => (s as any).rev as string), t = useStore(s => s.t);
+  const [look, setLook] = useState<string | null>(null), [lookBusy, setLookBusy] = useState(false);
+  useEffect(() => {
+    if (!layout || playing || !name) { setLook(null); return; }
+    const h = setTimeout(() => {
+      const url = `/api/layout-frame/${name}?t=${t.toFixed(2)}&size=${aspect}&v=${encodeURIComponent(rev || "")}`;
+      setLookBusy(true);
+      const img = new Image();
+      img.onload = () => { setLook(url); setLookBusy(false); };
+      img.onerror = () => setLookBusy(false);
+      img.src = url;
+    }, 250);
+    return () => clearTimeout(h);
+  }, [layout, playing, name, t, aspect, rev]);
 
   useEffect(() => {
     const c = new Compositor(canvasRef.current!, audioRef.current!);
@@ -51,7 +66,11 @@ export function Preview({ follower = false }: { follower?: boolean }) {
   return (
     <section className="prev panel" style={{ border: 0 }}>
       <div className="stage">
-        <div className="frame" style={popped ? { display: "none" } : undefined}><canvas ref={canvasRef} onDoubleClick={togglePreviewFullscreen} /></div>
+        <div className="frame" style={popped ? { display: "none" } : { position: "relative" }}><canvas ref={canvasRef} onDoubleClick={togglePreviewFullscreen} />
+          {look && <img src={look} alt="" onDoubleClick={togglePreviewFullscreen} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "contain", background: "#05070f" }} />}
+          {layout && !playing && <span className="dim" style={{ position: "absolute", left: 8, bottom: 6, fontSize: 11, background: "#0009", padding: "2px 6px", borderRadius: 6 }}>
+            {lookBusy ? "drawing the real look…" : "real look (last saved version, before the final grade)"}</span>}
+        </div>
         {popped && (
           <div className="empty-state" style={{ height: "auto" }}>
             <div><PictureInPicture2 size={28} className="gold" /><p>The preview is open in another window.</p>

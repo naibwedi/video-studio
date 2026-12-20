@@ -75,7 +75,7 @@ def restore(name, vid):
 
 # ---------------------------------------------------------------- templates
 TEMPLATES = os.path.join(paths.LIBRARY, "templates")
-KEYS = ("channel", "theme", "fps", "crossfade", "fade_in", "fade_out", "audio_fade_in", "audio_fade_out", "grade", "sizes")
+KEYS = ("channel", "theme", "fps", "crossfade", "fade_in", "fade_out", "audio_fade_in", "audio_fade_out", "grade", "sizes", "fx", "intro", "credits", "look")
 
 
 def template_names():

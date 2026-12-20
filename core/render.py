@@ -239,7 +239,8 @@ def build(p, size_name, variant="full", preview=False):
     if pf.get("dust"):
         dust = fxm.dust_video(W, H, fps)
         add_input(["-stream_loop", "-1", "-i", paths.rel(dust)], "dust")
-        fx.append(f"{prev}format=gbrp[da];[{idx['dust']}:v]format=gbrp[db];[da][db]blend=all_mode=screen:all_opacity=0.55:shortest=1,format=yuv420p[dst]")
+        when = "" if pf["dust"] is True else ":enable='" + "+".join(f"between(t,{a},{b})" for a, b in pf["dust"]) + "'"
+        fx.append(f"{prev}format=gbrp[da];[{idx['dust']}:v]format=gbrp[db];[da][db]blend=all_mode=screen:all_opacity=0.55:shortest=1{when},format=yuv420p[dst]")
         prev = "[dst]"
     beats_t = []
     if pf.get("pulse"):
@@ -253,6 +254,23 @@ def build(p, size_name, variant="full", preview=False):
     if light:
         fx.append(f"{prev}eq=brightness='{light}':eval=frame[lit]")
         prev = "[lit]"
+
+    gl = [t for t in fxm.glint_times(p) if 0.6 < t < dur - 0.6]
+    if gl:
+        gclip = fxm.glint_clip(W, H, fps)
+        for k, t in enumerate(gl):
+            add_input(["-i", paths.rel(gclip)], f"glint{k}")
+            fx.append(f"[{idx[f'glint{k}']}:v]format=rgba,setpts=PTS+{t - 0.55:.3f}/TB[gk{k}]")
+            fx.append(f"{prev}[gk{k}]overlay=format=auto:eof_action=pass[gl{k}]")
+            prev = f"[gl{k}]"
+    st_sub = textstyle.clean(p["subtitles"].get("style"))
+    if st_sub["veil"] and variant == "full" and p["subtitles"]["enabled"] and p["subtitles"]["lines"]:
+        vpath = os.path.join(bdir, f"veil_{size_name}.png")
+        overlays.make_veil(W, H, vertical, vpath)
+        add_input(loop + [paths.rel(vpath)], "veil")
+        on = "+".join(f"between(t,{a - 0.3:.2f},{b + 0.3:.2f})" for a, b in textstyle.lyric_windows(p["subtitles"]["lines"]))
+        fx.append(f"{prev}[{idx['veil']}:v]overlay=format=auto:enable='{on}'[vlo]")
+        prev = "[vlo]"
 
     hg = float((p.get("look") or {}).get("highlight_glow") or 0)
     if hg > 0:

@@ -590,7 +590,10 @@
    "y": 640,
    "start": 8
   },
-  "vignette": "assets/vignette.png"
+  "vignette": "assets/vignette.png",
+  "short": {
+   "focus": 0.22
+  }
  },
  "chapters": [
   [

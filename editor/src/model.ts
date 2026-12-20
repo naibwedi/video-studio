@@ -15,7 +15,7 @@ export interface Fx { glow: number; dust: boolean; pulse: number; flash: number[
 export const DEFAULT_FX: Fx = { glow: 0, dust: false, pulse: 0, flash: [] };
 export const LOOKS: [string, string][] = [["", "Normal colours"], ["warm", "Warm gold"], ["night", "Night blue"], ["film", "Faded film"], ["mono", "Black and white"], ["dramatic", "Deep contrast"], ["dawn", "Soft dawn"], ["cinema", "Cinema teal and orange"], ["golden", "Golden hour"], ["heaven", "Heavenly light"], ["ember", "Ember red"], ["sepia", "Old sepia"], ["vivid", "Vivid colour"], ["dreamy", "Dreamy soft"]];
 export const MOVES: [string, string][] = [["", "Default drift"], ["in", "Slow push in"], ["out", "Slow pull out"], ["left", "Drift left"], ["right", "Drift right"], ["up", "Rise"], ["still", "Hold still"], ["diag", "Drift diagonal"], ["breathe", "Breathing zoom"], ["sway", "Gentle sway"]];
-export interface SubStyle { preset: string; color: string; active: string; outline: number; outline_color: string; scale: number; position: "bottom" | "middle" | "top"; karaoke: boolean; glow?: boolean; reveal?: boolean; font?: string; split?: boolean; motion?: "none" | "rise" | "slide" | "zoom" | "drift" | "blur" }
+export interface SubStyle { preset: string; color: string; active: string; outline: number; outline_color: string; scale: number; position: "bottom" | "middle" | "top"; karaoke: boolean; glow?: boolean; reveal?: boolean; font?: string; split?: boolean; motion?: "none" | "rise" | "slide" | "zoom" | "drift" | "blur"; veil?: boolean; accent?: string[] }
 export const LYRIC_MOTIONS: [string, string][] = [["none", "Fade only"], ["rise", "Rise up"], ["slide", "Slide in"], ["zoom", "Zoom in"], ["drift", "Slow push"], ["blur", "Blur to sharp"]];
 /** Lyric fonts: id, label, family name, file in library/fonts (empty = the system Ebrima). Same list as core/fonts.py. */
 export const FONTS: { id: string; label: string; family: string; file: string }[] = [
@@ -33,6 +33,7 @@ export const SUB_PRESETS: Record<string, Partial<SubStyle> & { label: string }> 
   karaoke: { label: "Bright karaoke", color: "#FFFFFF", active: "#FFD54A", outline: 4, scale: 1.1, karaoke: true, position: "bottom" },
   soft: { label: "Soft", color: "#FFFFFF", active: "#FFFFFF", outline: 1, scale: 0.95, karaoke: false, position: "bottom" },
   bold: { label: "Bold centre", color: "#FFFFFF", active: "#FF6B6B", outline: 5, scale: 1.25, karaoke: true, position: "middle" },
+  prayer: { label: "Prayer (gold chorus on a veil)", color: "#FFF5DD", active: "#FFE4A5", outline: 1, outline_color: "#080812", scale: 1.5, karaoke: false, position: "bottom", font: "bela-bereka", glow: true, veil: true },
 };
 export interface Beats { bpm: number; beats: number[]; downbeats: number[] }
 export interface Line { id: string; text: string; start: number; end: number; keywords?: string[] }

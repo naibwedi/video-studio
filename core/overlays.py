@@ -51,9 +51,13 @@ def write_ass(p, size_name, W, H, path):
             return "\\blur22\\t(0,700,\\blur0)"
         return ""
 
+    acc = textstyle.accent_words(p, st) if st["accent"] or st["preset"] == "prayer" else []
+    gold = "{\\c%s\\fscx108\\fscy108}" % textstyle.ass_colour(st["active"])
+
     def body(l):
         t = textstyle.karaoke_text(l["text"], l["start"], l["end"], pad) if kara else l["text"]
-        return textstyle.break_text(t, l["text"]) if st["split"] else t
+        t = textstyle.break_text(t, l["text"]) if st["split"] else t
+        return (gold + t) if not kara and any(a in l["text"] for a in acc) else t
 
     def plain(l):
         return textstyle.break_text(l["text"], l["text"]) if st["split"] else l["text"]
@@ -197,3 +201,23 @@ def logo_image(src, size):
         im = im.convert("RGBA")
         return im.resize((max(1, round(im.width * size / im.height)), size), Image.LANCZOS)
     return round_logo(src, size)
+
+
+def make_veil(W, H, vertical, path):
+    """A dark band rising from the bottom behind the lyrics (the "prayer" lyric style), with a thin gold rule and cross."""
+    band = int(H * (0.30 if vertical else 0.46))
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    top = H - band
+    for y in range(band):
+        t = min(1.0, y / (band * 0.81))
+        d.line((0, top + y, W, top + y), fill=(6, 6, 18, int(199 * t * t * (3 - 2 * t))))
+    cx, ry = W // 2, H - int(band * 0.21)
+    s = W / 1920 if not vertical else 1080 / 1920 * 1.4
+    for sign in (-1, 1):
+        for x in range(int(25 * s), int(214 * s)):
+            d.line((cx + sign * x, ry, cx + sign * x, ry + 1), fill=(236, 190, 112, int(200 * (214 * s - x) / (189 * s))))
+    c = [(-4, 4), (4, 4), (3, 16), (15, 15), (15, 24), (3, 23), (4, 36), (-4, 36), (-3, 23), (-15, 24), (-15, 15), (-3, 16)]
+    d.polygon([(cx + x * s, ry - 16 * s + y * s) for x, y in c], fill=(247, 214, 146, 255))
+    im.save(path)
+    return path

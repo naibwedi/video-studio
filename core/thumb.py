@@ -7,6 +7,9 @@ GOLD = (233, 190, 92)
 
 
 def source_video(name, preview=False):
+    clean = os.path.join(paths.PROJECTS, name, "build", "layout", "scene.mp4")     # a layout video's picture without any text
+    if not preview and os.path.exists(clean) and os.path.exists(clean[:-4] + "_text.mp4"):     # (older builds had the text in the picture)
+        return clean, False
     d = os.path.join(paths.EXPORTS, name)
     order = ["16x9_VIDEO_only", "16x9_nosubs", "16x9"]
     for tag in order:

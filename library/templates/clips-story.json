@@ -1,0 +1,41 @@
+{
+ "note": "Clips story: the look of the zemenkir v3 edit for any song. Video clips with slow dissolves, the brand look (warm grade, glow, navy vignette, grain), large Bela Bereka lyrics on a dark veil with the chorus lines in gold, a gold star glint where each sung section starts, gold dust, the brand intro, the credits bar and the corner logo.",
+ "crossfade": 1.0,
+ "fade_in": 0.6,
+ "fade_out": 2.5,
+ "intro": true,
+ "credits": true,
+ "fx": {
+  "glow": 0.0,
+  "dust": true,
+  "pulse": 0.0,
+  "flash": [],
+  "glints": "sections"
+ },
+ "subtitles": {
+  "style": {
+   "preset": "prayer",
+   "color": "#FFF5DD",
+   "active": "#FFE4A5",
+   "outline": 1,
+   "outline_color": "#080812",
+   "scale": 1.5,
+   "karaoke": false,
+   "position": "bottom",
+   "font": "bela-bereka",
+   "glow": true,
+   "veil": true,
+   "motion": "none"
+  },
+  "margin_v": {
+   "16x9": 150,
+   "9x16": 430
+  }
+ },
+ "overlays": {
+  "title_card": null,
+  "end_card": null,
+  "popups": [],
+  "popup_style": "native"
+ }
+}

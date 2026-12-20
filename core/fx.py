@@ -23,7 +23,7 @@ LOOKS = {
     "dawn": ("Soft dawn", "colorbalance=rs=0.05:gs=-0.01:bs=-0.03:rh=0.08:gh=0.03:bh=-0.05,eq=saturation=1.1:brightness=0.025:contrast=0.98"),
 }
 MOVES = {"in": "Slow push in", "out": "Slow pull out", "left": "Drift left", "right": "Drift right", "up": "Rise", "still": "Hold still", "diag": "Drift diagonal", "breathe": "Breathing zoom", "sway": "Gentle sway"}
-DEFAULT_FX = {"glow": 0.0, "dust": False, "pulse": 0.0, "flash": []}
+DEFAULT_FX = {"glow": 0.0, "dust": False, "pulse": 0.0, "flash": [], "glints": []}
 
 
 def clean(fx):
@@ -35,7 +35,13 @@ def clean(fx):
         out["pulse"] = round(min(0.12, max(0.0, float(fx.get("pulse", 0)))), 3)
     except (TypeError, ValueError):
         pass
-    out["dust"] = bool(fx.get("dust"))
+    d = fx.get("dust")
+    if isinstance(d, list):      # dust only in these windows: [[from, to], ...]
+        out["dust"] = [[round(float(a), 2), round(float(b), 2)] for a, b in d if float(b) > float(a)][:20] or False
+    else:
+        out["dust"] = bool(d)
+    g = fx.get("glints")
+    out["glints"] = "sections" if g == "sections" else sorted({round(float(t), 2) for t in (g if isinstance(g, list) else [])})[:60]
     fl = []
     for t in fx.get("flash") or []:
         try:
@@ -141,4 +147,45 @@ def dust_video(W, H, fps, seconds=12):
     pr.stdin.close()
     pr.wait()
     os.replace(out + ".tmp.mp4", out)
+    return out
+
+
+def glint_times(p):
+    """When the gold star glints play: the project's list, or "sections" = where each sung section starts (as the YouTube chapters)."""
+    g = (p.get("fx") or {}).get("glints")
+    if g == "sections":
+        if p.get("chapters"):
+            return [float(t) for t, _ in p["chapters"] if float(t) > 1]
+        from .textstyle import lyric_windows
+        return [a for a, _ in lyric_windows(p["subtitles"]["lines"], gap=3.5)][1:]     # each sung section after the first
+    return [float(t) for t in g or []]
+
+
+def glint_clip(W, H, fps):
+    """A 1.1 s gold star glint (a streak sweeping across, a vertical ray, a soft flash) as a transparent clip, made once and cached."""
+    import numpy as np
+    out = os.path.join(paths.CACHE, "fx", f"glint_{W}x{H}_{fps}.mov")
+    if os.path.exists(out):
+        return out
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    gold = np.array([1.0, 0.80, 0.50], np.float32)
+    xs, ys = np.arange(W, dtype=np.float32), np.arange(H, dtype=np.float32)
+    n = round(1.1 * fps)
+    pr = subprocess.Popen([paths.ffmpeg(), "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgba", "-s", f"{W}x{H}", "-r", str(fps), "-i", "-",
+                           "-c:v", "qtrle", out + ".tmp.mov"], stdin=subprocess.PIPE)
+    for f in range(n):
+        u = (f + 0.5) / n * 2 - 1                      # -1 .. 1 across the clip (the cut is in the middle)
+        peak = float(np.exp(-(u * 2.2) ** 2))
+        cx, cy = W * (0.5 + 0.42 * u), H * 0.36
+        streak = np.exp(-((ys[:, None] - cy) / (3.2 * H / 540)) ** 2) * np.exp(-((xs[None] - cx) / (W * 0.33)) ** 2)
+        vert = np.exp(-((xs[None] - cx) / (3.0 * W / 960)) ** 2) * np.exp(-((ys[:, None] - cy) / (H * 0.16)) ** 2)
+        glow = np.exp(-(((xs[None] - cx) / (70 * W / 960)) ** 2 + ((ys[:, None] - cy) / (70 * H / 540)) ** 2))
+        light = np.clip((streak * 0.9 + vert * 0.7 + glow * 0.8) * peak + 0.16 * peak, 0, 1)
+        rgba = np.empty((H, W, 4), np.uint8)
+        rgba[..., :3] = (gold * 255).astype(np.uint8)
+        rgba[..., 3] = (light * 255).astype(np.uint8)
+        pr.stdin.write(rgba.tobytes())
+    pr.stdin.close()
+    pr.wait()
+    os.replace(out + ".tmp.mov", out)
     return out
